@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>天选铺子 · 同桌点单</title>
+    <link rel="stylesheet" href="/pick.css?v=20261205-table" />
+  </head>
+  <body>
+    <div id="loginOverlay" class="login-overlay">
+      <div class="login-card">
+        <div class="login-brand"><span>🛍️</span></div>
+        <h1>天选铺子</h1>
+        <p class="login-desc" id="authDesc">登录后就能把商品摆上桌</p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">🔑 登录</button>
+          <button type="button" class="auth-tab" data-tab="register" role="tab" aria-selected="false">✨ 注册</button>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <label class="login-field">
+            <span>👤 账号</span>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="输入账号" />
+          </label>
+          <label class="login-field">
+            <span>🔒 密码</span>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="输入密码" />
+          </label>
+          <p id="loginError" class="login-error"></p>
+          <button type="submit" class="login-submit">🚀 登 录</button>
+        </form>
+
+        <form id="registerForm" class="login-form" hidden>
+          <label class="login-field">
+            <span>👤 账号</span>
+            <input type="text" id="registerUsername" autocomplete="username" placeholder="2-20 位，支持中文/字母/数字" />
+          </label>
+          <label class="login-field">
+            <span>🔒 密码</span>
+            <input type="password" id="registerPassword" autocomplete="new-password" placeholder="至少 6 位" />
+          </label>
+          <label class="login-field">
+            <span>🔁 确认密码</span>
+            <input type="password" id="registerConfirm" autocomplete="new-password" placeholder="再次输入密码" />
+          </label>
+          <p id="registerError" class="login-error"></p>
+          <button type="submit" class="login-submit">🎉 注 册</button>
+        </form>
+      </div>
+    </div>
+
+    <main class="pick-shell" id="pickShell" hidden>
+      <header class="pick-header">
+        <div class="pick-brand">
+          <span class="brand-mark" aria-hidden="true">🍽️</span>
+          <div>
+            <p class="pick-eyebrow">天选铺子 · 同桌点单</p>
+            <h1>挑一份摆上桌</h1>
+          </div>
+        </div>
+        <div class="room-chip">房间 <strong id="roomCode">----</strong></div>
+      </header>
+
+      <p class="pick-sub" id="pickSub">点一下商品，它就会出现在大屏的餐桌上</p>
+
+      <div class="product-grid" id="productGrid">
+        <p class="grid-loading">正在加载商品…</p>
+      </div>
+
+      <p class="pick-foot">👤 已登录：<span id="whoami">同学</span></p>
+    </main>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="/pick.js?v=20261205-table"></script>
+  </body>
+</html>

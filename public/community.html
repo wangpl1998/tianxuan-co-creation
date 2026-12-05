@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>天选共创社 · 共创广场</title>
+    <meta name="description" content="挑选天选好物，设计专属礼盒，让你的创意成为本期店铺精选。" />
+    <link rel="stylesheet" href="cx-community.css" />
+  </head>
+  <body class="cx-body" data-page="square">
+    <nav id="cxNav"></nav>
+
+    <main class="cx-wrap">
+      <section class="cx-hero">
+        <div>
+          <span class="cx-hero-tag">冬日心意礼盒共创季</span>
+          <h1 class="cx-hero-title">下一份心意，<br />由你设计</h1>
+          <p class="cx-hero-sub">挑选天选好物，设计专属礼盒，让你的创意成为本期店铺精选。</p>
+          <div class="cx-hero-actions">
+            <a class="cx-btn primary" href="studio.html">开始设计</a>
+            <a class="cx-btn ghost" href="#works">看看大家的作品</a>
+          </div>
+        </div>
+        <div class="cx-hero-media">
+          <img src="/images/pack-cream.jpg" alt="奶油金概念礼盒" />
+          <img src="/images/puff.jpg" alt="榴莲果肉泡芙" />
+          <img src="/images/moscato.jpg" alt="莫斯卡托起泡酒" />
+        </div>
+      </section>
+
+      <section class="cx-section" id="activity">
+        <div id="cxActivity"></div>
+      </section>
+
+      <section class="cx-section" id="works">
+        <div class="cx-section-head">
+          <div>
+            <h2 class="cx-section-title">作品广场</h2>
+            <p class="cx-section-desc" id="cxWorksDesc">看看大家为谁设计了什么心意</p>
+          </div>
+          <div class="cx-filters" id="cxFilters">
+            <button class="cx-filter active" data-sort="latest" type="button">最新作品</button>
+            <button class="cx-filter" data-sort="support" type="button">支持最多</button>
+            <button class="cx-filter" data-sort="dessert" type="button">甜品主题</button>
+            <button class="cx-filter" data-sort="wine" type="button">酒饮主题</button>
+          </div>
+        </div>
+        <div class="cx-grid" id="cxWorkGrid"></div>
+      </section>
+
+      <section class="cx-section" id="selections">
+        <div class="cx-section-head">
+          <div>
+            <h2 class="cx-section-title">本期入选</h2>
+            <p class="cx-section-desc">店主审核选中的方案，可直接前往店铺下单</p>
+          </div>
+        </div>
+        <div class="cx-selection-list" id="cxSelections"></div>
+      </section>
+    </main>
+
+    <footer class="cx-footer">天选共创社 · 由天选铺子与同学们共同共创</footer>
+
+    <script src="vendor/qrcode.js"></script>
+    <script type="module" src="cx-square.js"></script>
+  </body>
+</html>

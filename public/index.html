@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>天选铺子智能推荐</title>
+    <link rel="stylesheet" href="/styles.css?v=20261205-auth" />
+  </head>
+  <body>
+    <div id="loginOverlay" class="login-overlay">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="agent-mark" aria-hidden="true">
+            <span>🛍️</span>
+          </div>
+        </div>
+        <h1>天选铺子</h1>
+        <p class="login-desc" id="authDesc">登录后使用智能推荐助手</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="账号操作">
+          <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">
+            🔑 登录
+          </button>
+          <button type="button" class="auth-tab" data-tab="register" role="tab" aria-selected="false">
+            ✨ 注册
+          </button>
+        </div>
+
+        <p class="privacy-note">
+          📌 数据隐私声明：您的聊天可能会被记录；聊天数据仅用于课程学习、服务优化等类似用途。
+        </p>
+
+        <form id="loginForm" class="login-form" data-panel="login">
+          <label class="login-field">
+            <span>👤 账号</span>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="输入账号" />
+          </label>
+          <label class="login-field">
+            <span>🔒 密码</span>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="输入密码" />
+          </label>
+          <p id="loginError" class="login-error"></p>
+          <button type="submit" class="login-submit">🚀 登 录</button>
+        </form>
+
+        <form id="registerForm" class="login-form" data-panel="register" hidden>
+          <label class="login-field">
+            <span>👤 账号</span>
+            <input
+              type="text"
+              id="registerUsername"
+              autocomplete="username"
+              placeholder="2-20 位，支持中文 / 字母 / 数字"
+            />
+          </label>
+          <label class="login-field">
+            <span>🔒 密码</span>
+            <input type="password" id="registerPassword" autocomplete="new-password" placeholder="至少 6 位" />
+          </label>
+          <label class="login-field">
+            <span>🔁 确认密码</span>
+            <input type="password" id="registerConfirm" autocomplete="new-password" placeholder="再次输入密码" />
+          </label>
+          <p id="registerError" class="login-error"></p>
+          <button type="submit" class="login-submit">🎉 注 册</button>
+        </form>
+      </div>
+    </div>
+
+    <main class="app-shell" id="appShell">
+      <section class="chat-panel" aria-label="店铺智能推荐对话框">
+        <header class="chat-header">
+          <div class="agent-mark" aria-hidden="true">
+            <span>🛍️</span>
+          </div>
+          <div>
+            <p class="eyebrow">🧭 智能推荐助手</p>
+            <h1>告诉我你想买什么</h1>
+          </div>
+          <span class="user-badge" id="userBadge" hidden></span>
+          <button type="button" class="admin-entry" id="adminEntryButton">⚙️ 管理</button>
+          <div class="status-pill">
+            <span></span>
+            在线
+          </div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="messageInput">输入你的购物需求</label>
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="例如：想买一份适合送朋友的零食礼盒"
+            autocomplete="off"
+          ></textarea>
+          <button id="sendButton" type="submit" aria-label="发送">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.7 20.3 21 12 3.7 3.7l2.1 6.5 8.3 1.8-8.3 1.8-2.1 6.5Z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <aside class="recommendation-panel" id="recPanel" aria-label="商品推荐卡片">
+        <div class="recommendation-header">
+          <div class="rec-handle" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow">✨ 商品推荐</p>
+            <h2>为你精选</h2>
+          </div>
+          <button type="button" class="rec-close" aria-label="关闭推荐面板">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span id="recommendationMode" class="mode-pill">等待需求</span>
+        </div>
+        <div id="recommendationList" class="recommendation-list">
+          <section class="recommendation-empty">
+            <strong>🧺 还没有推荐</strong>
+            <span>发送你的需求后，右侧会由大模型生成商品卡片和二维码。</span>
+          </section>
+        </div>
+      </aside>
+      <div class="rec-backdrop" id="recBackdrop" aria-hidden="true"></div>
+      <button type="button" class="rec-toggle" id="recToggle" aria-label="查看推荐">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="3" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="14" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.35"/></svg>
+        <span>🎁 推荐</span>
+      </button>
+    </main>
+
+    <div id="adminModal" class="admin-modal hidden" aria-hidden="true">
+      <form id="adminLoginForm" class="admin-login-card">
+        <button type="button" class="admin-modal-close" id="adminModalClose" aria-label="关闭">×</button>
+        <h2>🔐 管理员登录</h2>
+        <label>
+          <span>账号</span>
+          <input id="adminUsername" type="text" autocomplete="username" placeholder="管理员账号" />
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="adminPassword" type="password" autocomplete="current-password" placeholder="管理员密码" />
+        </label>
+        <p id="adminLoginError" class="admin-login-error"></p>
+        <button type="submit" id="adminLoginSubmit">进入管理</button>
+      </form>
+    </div>
+
+    <script type="module" src="/app.js?v=20261205-auth"></script>
+  </body>
+</html>

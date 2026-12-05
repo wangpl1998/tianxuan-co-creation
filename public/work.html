@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>作品详情 · 天选共创社</title>
+    <link rel="stylesheet" href="cx-community.css" />
+  </head>
+  <body class="cx-body" data-page="work">
+    <nav id="cxNav"></nav>
+
+    <main class="cx-wrap">
+      <div class="cx-section-head" style="padding-top:20px;margin-bottom:0">
+        <div>
+          <h2 class="cx-section-title" id="cxWorkTitle">加载中…</h2>
+          <p class="cx-section-desc" id="cxWorkMeta"></p>
+        </div>
+        <a class="cx-btn ghost" href="community.html">← 返回共创广场</a>
+      </div>
+
+      <div id="cxSelected" hidden style="margin-top:16px"></div>
+
+      <div class="cx-detail">
+        <div>
+          <div class="cx-detail-cover">
+            <img id="cxCover" alt="礼盒概念效果图" />
+          </div>
+
+          <div class="cx-panel" style="margin-top:16px">
+            <h3 class="cx-panel-title">设计说明</h3>
+            <p id="cxBlessing" style="margin:0 0 8px"></p>
+            <p class="cx-muted" id="cxPoster" style="margin:0"></p>
+            <div id="cxVersions" style="margin-top:12px"></div>
+          </div>
+
+          <div class="cx-panel">
+            <h3 class="cx-panel-title">评论 <span class="cx-muted" id="cxCommentCount"></span></h3>
+            <div class="cx-comments" id="cxComments"></div>
+            <div class="cx-hints" id="cxHints">
+              <button class="cx-hint" type="button">哪件商品最吸引你？</button>
+              <button class="cx-hint" type="button">你希望增加或减少什么？</button>
+              <button class="cx-hint" type="button">你会把这份礼盒送给谁？</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input class="cx-input" id="cxCommentInput" maxlength="300" placeholder="写下你的想法…" />
+              <button class="cx-btn primary small" id="cxCommentSend" type="button">发布</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="cx-panel">
+            <h3 class="cx-panel-title">商品清单</h3>
+            <div id="cxItemList"></div>
+            <div class="cx-card-stats" id="cxCounts" style="border-top:1px solid var(--line)"></div>
+          </div>
+
+          <div class="cx-panel">
+            <div class="cx-action-row">
+              <button class="cx-btn block" id="cxSupport" type="button">🤍 支持这个设计</button>
+              <button class="cx-btn block" id="cxIntent" type="button">🛒 这个价格我会考虑购买</button>
+              <button class="cx-btn block" id="cxFork" type="button">✏️ 基于它设计一份</button>
+              <button class="cx-btn block" id="cxShare" type="button">🔗 分享作品</button>
+              <button class="cx-btn primary block" id="cxRevise" type="button" hidden>创建修改版</button>
+            </div>
+          </div>
+
+          <div class="cx-panel" id="cxShareBox" hidden>
+            <p class="cx-muted" style="margin-top:0">扫描二维码或复制链接，其他人打开后直接进入这件作品。</p>
+            <img id="cxQr" alt="作品二维码" style="width:160px;height:160px;border:1px solid var(--line);border-radius:12px" />
+            <input class="cx-input" id="cxShareLink" readonly style="margin-top:10px" />
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="cx-footer">天选共创社 · 由天选铺子与同学们共同共创</footer>
+
+    <script src="vendor/qrcode.js"></script>
+    <script type="module" src="cx-work.js"></script>
+  </body>
+</html>

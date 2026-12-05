@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>天选铺子 · 同桌点单（大屏）</title>
+    <link rel="stylesheet" href="/table.css?v=20261205-table" />
+    <link rel="stylesheet" href="/menu.css?v=20261205-table" />
+  </head>
+  <body>
+    <div class="scene">
+      <header class="scene-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">🍽️</span>
+          <div>
+            <p class="brand-eyebrow">天选铺子 · 同桌点单</p>
+            <h1>把喜欢的都摆上桌</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="room-chip">房间号 <strong id="roomCode">----</strong></div>
+          <button type="button" id="menuButton" class="btn solid" disabled>🧾 生成聚会菜单</button>
+          <button type="button" id="resetButton" class="btn ghost">🧹 清空桌面</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="table-wrap">
+          <div class="table-surface" id="tableSurface">
+            <div class="table-inner" id="tableInner">
+              <div class="table-hint" id="tableHint">
+                <span class="hint-emoji">🪑</span>
+                <strong>空餐桌</strong>
+                <p>让同学们扫右边的码选品，选好的商品会自动摆到这张桌子上</p>
+              </div>
+              <div class="dish-layer" id="dishLayer"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="join-panel">
+          <p class="join-eyebrow">📱 扫码加入同桌</p>
+          <div class="qr-box" id="qrBox">
+            <div class="qr-loading">二维码生成中…</div>
+          </div>
+          <p class="room-line">房间号 <strong id="roomCode2">----</strong></p>
+          <p class="join-url" id="joinUrl">正在获取局域网地址…</p>
+          <p class="join-tip">同一 WiFi 下扫码 → 登录 → 挑选商品，大屏实时同步</p>
+        </aside>
+      </main>
+    </div>
+
+    <div class="detail-card hidden" id="detailCard"></div>
+
+    <div class="overlay hidden" id="menuOverlay">
+      <div class="overlay-inner">
+        <div class="menu-sheet" id="menuSheet"></div>
+        <button type="button" class="overlay-close" id="menuClose" aria-label="关闭">×</button>
+      </div>
+    </div>
+
+    <script src="/vendor/qrcode.js"></script>
+    <script type="module" src="/table.js?v=20261205-table"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+.env
+.DS_Store
+node_modules/
+scripts/__pycache__/
+public/mini_qrcode_export/
+CLAUDE.md
+local-server.log
+local-server.error.log
+# 本地用户数据与密钥（含账号信息，切勿提交到 GitHub）
+data/
+logs/
+.wrangler/

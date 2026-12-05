@@ -1,0 +1,336 @@
+// ---- 通用 ------------------------------------------------------------------
+const statusText = document.querySelector("#statusText");
+const countText = document.querySelector("#countText");
+const tabs = [...document.querySelectorAll(".admin-tab")];
+const views = {
+  users: document.querySelector("#viewUsers"),
+  logs: document.querySelector("#viewLogs"),
+  kv: document.querySelector("#viewKv")
+};
+const refreshLocalButton = document.querySelector("#refreshLocalButton");
+
+const statUsers = document.querySelector("#statUsers");
+const statChats = document.querySelector("#statChats");
+const statToday = document.querySelector("#statToday");
+const statRating = document.querySelector("#statRating");
+const userTableBody = document.querySelector("#userTableBody");
+const userEmpty = document.querySelector("#userEmpty");
+const logTableBody = document.querySelector("#logTableBody");
+const logEmpty = document.querySelector("#logEmpty");
+
+// KV（线上部署时可用）
+const prefixSelect = document.querySelector("#prefixSelect");
+const refreshButton = document.querySelector("#refreshButton");
+const downloadSelectedButton = document.querySelector("#downloadSelectedButton");
+const downloadPrefixButton = document.querySelector("#downloadPrefixButton");
+const deleteSelectedButton = document.querySelector("#deleteSelectedButton");
+const deletePrefixButton = document.querySelector("#deletePrefixButton");
+const deleteConfirmInput = document.querySelector("#deleteConfirmInput");
+const keyTableBody = document.querySelector("#keyTableBody");
+const emptyState = document.querySelector("#emptyState");
+const loadMoreButton = document.querySelector("#loadMoreButton");
+const selectAllBox = document.querySelector("#selectAllBox");
+
+let currentView = "users";
+let keys = [];
+let cursor = "";
+let listComplete = true;
+let kvLoaded = false;
+
+function setStatus(message, tone = "normal") {
+  statusText.textContent = message;
+  statusText.dataset.tone = tone;
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function timeText(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString("zh-CN", { hour12: false });
+}
+
+async function checkAuth() {
+  const response = await fetch("/api/admin/check");
+  if (response.ok) return true;
+  setStatus("未登录管理员账号。请返回聊天页右上角“⚙️ 管理”入口登录。");
+  return false;
+}
+
+// ---- 视图切换 --------------------------------------------------------------
+function switchView(view) {
+  currentView = view;
+  tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.view === view));
+  for (const [key, el] of Object.entries(views)) {
+    el.classList.toggle("hidden-view", key !== view);
+  }
+  if (view === "kv" && !kvLoaded) loadKeys();
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => switchView(tab.dataset.view));
+});
+
+// ---- 本地数据（注册用户 / 对话记录）----------------------------------------
+function renderStats(stats) {
+  statUsers.textContent = stats.userCount ?? "–";
+  statChats.textContent = stats.conversationCount ?? "–";
+  statToday.textContent = stats.todayCount ?? "–";
+  statRating.textContent = stats.averageRating != null ? `${stats.averageRating} 分` : "暂无";
+}
+
+function renderUsers(users) {
+  userTableBody.innerHTML = "";
+  for (const user of users) {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><strong>${escapeHtml(user.username)}</strong></td>
+      <td class="muted">${escapeHtml(timeText(user.createdAt))}</td>
+      <td class="muted">${escapeHtml(timeText(user.lastLoginAt))}</td>
+      <td class="muted">${escapeHtml(user.loginCount ?? 0)}</td>
+    `;
+    userTableBody.append(row);
+  }
+  userEmpty.classList.toggle("hidden", users.length > 0);
+}
+
+function renderLogs(entries) {
+  logTableBody.innerHTML = "";
+  for (const entry of entries) {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td class="muted">${escapeHtml(timeText(entry.startedAt))}</td>
+      <td>${entry.user ? escapeHtml(entry.user) : '<span class="muted">匿名</span>'}</td>
+      <td class="log-input">${escapeHtml(entry.userInput)}</td>
+      <td class="muted">${escapeHtml(entry.mode || "—")}</td>
+      <td class="muted">${escapeHtml(entry.recommendationCount || 0)}</td>
+      <td class="muted">${entry.rating != null ? `${escapeHtml(entry.rating)} 分` : "—"}</td>
+    `;
+    logTableBody.append(row);
+  }
+  logEmpty.classList.toggle("hidden", entries.length > 0);
+}
+
+async function loadLocal() {
+  setStatus("正在加载本地数据...");
+  try {
+    const [usersRes, logsRes] = await Promise.all([
+      fetch("/api/admin/users"),
+      fetch("/api/admin/logs?limit=200")
+    ]);
+    const usersData = await usersRes.json().catch(() => ({}));
+    const logsData = await logsRes.json().catch(() => ({}));
+    if (!usersRes.ok) throw new Error(usersData.error || "读取用户失败。");
+    if (!logsRes.ok) throw new Error(logsData.error || "读取对话失败。");
+
+    renderStats(logsData.stats || {});
+    renderUsers(usersData.users || []);
+    renderLogs(logsData.entries || []);
+    setStatus(`数据已更新 · ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`);
+  } catch (error) {
+    setStatus(error.message || "加载失败");
+  }
+}
+
+refreshLocalButton.addEventListener("click", () => {
+  if (currentView === "kv") {
+    loadKeys();
+  } else {
+    loadLocal();
+  }
+});
+
+// ---- KV 数据（线上部署时可用）-----------------------------------------------
+function setBusy(busy) {
+  for (const button of [
+    refreshButton,
+    downloadSelectedButton,
+    downloadPrefixButton,
+    deleteSelectedButton,
+    deletePrefixButton,
+    loadMoreButton
+  ]) {
+    button.disabled = busy;
+  }
+}
+
+function selectedKeys() {
+  return [...keyTableBody.querySelectorAll("input[type='checkbox']:checked")]
+    .map((input) => input.value)
+    .filter(Boolean);
+}
+
+function metadataText(metadata) {
+  if (!metadata) return "无";
+  const parts = [];
+  if (metadata.status) parts.push(metadata.status);
+  if (metadata.mode) parts.push(metadata.mode);
+  if (metadata.eventType) parts.push(metadata.eventType);
+  if (metadata.hasRecommendations === "true") parts.push("有推荐");
+  if (metadata.hasFeedback === "true") parts.push("有评分");
+  if (metadata.productDetailClicked === "true") parts.push("点过详情");
+  return parts.join(" / ") || "有元数据";
+}
+
+function renderKeys() {
+  keyTableBody.innerHTML = "";
+  selectAllBox.checked = false;
+
+  for (const item of keys) {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><input type="checkbox" value="${escapeHtml(item.name)}" aria-label="选择 ${escapeHtml(item.name)}" /></td>
+      <td class="key-cell">${escapeHtml(item.name)}</td>
+      <td class="muted">${escapeHtml(metadataText(item.metadata))}</td>
+      <td class="muted">${escapeHtml(timeText(item.metadata?.startedAt || item.metadata?.createdAt))}</td>
+    `;
+    keyTableBody.append(row);
+  }
+
+  emptyState.classList.toggle("hidden", keys.length > 0);
+  loadMoreButton.classList.toggle("hidden", listComplete || !cursor);
+  countText.textContent = keys.length ? `已加载 ${keys.length} 条` : "";
+}
+
+async function loadKeys({ append = false } = {}) {
+  setBusy(true);
+  try {
+    if (!append) {
+      keys = [];
+      cursor = "";
+      listComplete = true;
+      renderKeys();
+    }
+
+    const params = new URLSearchParams({
+      prefix: prefixSelect.value,
+      limit: "100"
+    });
+    if (append && cursor) params.set("cursor", cursor);
+
+    const response = await fetch(`/api/admin/kv?${params.toString()}`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "读取 KV 失败。");
+
+    keys = append ? [...keys, ...(data.keys || [])] : data.keys || [];
+    cursor = data.cursor || "";
+    listComplete = !!data.listComplete;
+    kvLoaded = true;
+    setStatus("KV 读取完成");
+    renderKeys();
+  } catch (error) {
+    setStatus(error.message || "读取失败");
+    renderKeys();
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function postKvAction(body) {
+  const response = await fetch("/api/admin/kv", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  if (body.action === "export" && response.ok) return response;
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "操作失败。");
+  return data;
+}
+
+async function download(body) {
+  setBusy(true);
+  try {
+    const response = await postKvAction({ action: "export", ...body });
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const count = response.headers.get("x-exported-count") || "0";
+    link.href = url;
+    link.download = `chat-logs-${new Date().toISOString().slice(0, 10)}.jsonl`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`已下载 ${count} 条`);
+  } catch (error) {
+    setStatus(error.message || "下载失败");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function deleteLogs(body) {
+  setBusy(true);
+  try {
+    const data = await postKvAction({ action: "delete", ...body });
+    setStatus(`已删除 ${data.deletedCount || 0} 条`);
+    await loadKeys();
+  } catch (error) {
+    setStatus(error.message || "删除失败");
+  } finally {
+    setBusy(false);
+  }
+}
+
+refreshButton.addEventListener("click", () => loadKeys());
+prefixSelect.addEventListener("change", () => loadKeys());
+loadMoreButton.addEventListener("click", () => loadKeys({ append: true }));
+
+selectAllBox.addEventListener("change", () => {
+  for (const input of keyTableBody.querySelectorAll("input[type='checkbox']")) {
+    input.checked = selectAllBox.checked;
+  }
+});
+
+downloadSelectedButton.addEventListener("click", () => {
+  const picked = selectedKeys();
+  if (!picked.length) {
+    setStatus("请先选择要下载的 key。");
+    return;
+  }
+  download({ keys: picked });
+});
+
+downloadPrefixButton.addEventListener("click", () => {
+  download({ prefix: prefixSelect.value });
+});
+
+deleteSelectedButton.addEventListener("click", () => {
+  const picked = selectedKeys();
+  if (!picked.length) {
+    setStatus("请先选择要删除的 key。");
+    return;
+  }
+  if (!confirm(`确认删除已选 ${picked.length} 条 KV？`)) return;
+  deleteLogs({ keys: picked });
+});
+
+deletePrefixButton.addEventListener("click", () => {
+  if (deleteConfirmInput.value.trim() !== "DELETE") {
+    setStatus("请输入 DELETE 后再删除当前范围。");
+    return;
+  }
+  const label = prefixSelect.value || "全部 KV";
+  if (!confirm(`确认删除「${label}」范围内的 KV？此操作不可恢复。`)) return;
+  deleteLogs({ prefix: prefixSelect.value, confirm: "DELETE" });
+});
+
+// ---- Init ------------------------------------------------------------------
+async function init() {
+  if (!(await checkAuth())) return;
+  switchView("users");
+  await loadLocal();
+}
+
+init();

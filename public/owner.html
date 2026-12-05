@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>店主工作台 · 天选共创社</title>
+    <link rel="stylesheet" href="cx-community.css" />
+  </head>
+  <body class="cx-body" data-page="owner">
+    <nav id="cxNav"></nav>
+
+    <main class="cx-wrap">
+      <div class="cx-section-head" style="padding-top:20px;margin-bottom:0">
+        <div>
+          <h2 class="cx-section-title">店主工作台</h2>
+          <p class="cx-section-desc">审核作品、归纳反馈、发布本期入选方案</p>
+        </div>
+        <div id="cxOwnerTools" hidden>
+          <button class="cx-btn ghost" id="cxActivityBtn" type="button">活动设置</button>
+          <button class="cx-btn ghost" id="cxOwnerLogout" type="button">退出店主登录</button>
+        </div>
+      </div>
+
+      <div id="cxOwnerGate"></div>
+
+      <div id="cxOwnerApp" hidden>
+        <div class="cx-panel" id="cxActivityPanel" hidden style="margin-top:18px">
+          <h3 class="cx-panel-title">本期共创活动</h3>
+          <div class="cx-field">
+            <label class="cx-label">活动标题</label>
+            <input class="cx-input" id="cxActTitle" maxlength="60" />
+          </div>
+          <div class="cx-field">
+            <label class="cx-label">活动主题 / 说明</label>
+            <input class="cx-input" id="cxActTheme" maxlength="200" />
+          </div>
+          <div class="cx-field">
+            <label class="cx-label">真实截止时间（本地时间）</label>
+            <input class="cx-input" id="cxActDeadline" type="datetime-local" />
+          </div>
+          <div class="cx-field">
+            <label class="cx-label">参与方式</label>
+            <input class="cx-input" id="cxActHowTo" maxlength="300" />
+          </div>
+          <button class="cx-btn primary" id="cxActSave" type="button">保存活动设置</button>
+        </div>
+
+        <div class="cx-owner">
+          <div>
+            <div class="cx-panel">
+              <h3 class="cx-panel-title">作品列表 <span class="cx-muted" id="cxOwnerCount"></span></h3>
+              <div class="cx-owner-list" id="cxOwnerList"></div>
+            </div>
+          </div>
+          <div id="cxOwnerDetail">
+            <div class="cx-empty">从左侧选择一件作品，查看反馈分析。</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="cx-footer">天选共创社 · 店主工作台</footer>
+
+    <script src="vendor/qrcode.js"></script>
+    <script type="module" src="cx-owner.js"></script>
+  </body>
+</html>
