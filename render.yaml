@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tianxuan-co-creation
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/community/activity
+    envVars:
+      # 会话签名密钥：由 Render 自动生成随机值
+      - key: AUTH_SECRET
+        generateValue: true
+      # 店主后台账号
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      # AI 文案生成（DeepSeek，OpenAI 兼容接口）
+      - key: OPENAI_BASE_URL
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
