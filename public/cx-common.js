@@ -310,13 +310,13 @@ export async function mountNav(activePage) {
           (item) =>
             `<a class="cx-nav-link${item.key === activePage ? " active" : ""}" href="${item.href}">${item.label}</a>`
         ).join("")}
-        <a class="cx-nav-link${activePage === "owner" ? " active" : ""}" id="cxOwnerLink" href="owner.html" hidden>店主工作台</a>
+        <a class="cx-nav-link${activePage === "owner" ? " active" : ""}" id="cxOwnerLink" href="owner.html">店主入口</a>
       </div>
       <div class="cx-nav-user" id="cxNavUser"></div>
     </div>`;
 
   const [user, owner] = await Promise.all([currentUser(), currentOwner()]);
-  if (owner) nav.querySelector("#cxOwnerLink").hidden = false;
+  nav.querySelector("#cxOwnerLink").textContent = owner ? "店主工作台" : "店主入口";
 
   const userBox = nav.querySelector("#cxNavUser");
   if (user) {

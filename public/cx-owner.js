@@ -47,7 +47,7 @@ function renderGate() {
       </div>
       <div class="cx-form-error" id="cxOwnerErr"></div>
       <button class="cx-btn primary block" id="cxOwnerLogin" type="button">登录</button>
-      <p class="cx-muted" style="margin-top:10px">账号由 .env 中的 ADMIN_USERNAME / ADMIN_PASSWORD 配置。</p>
+      <p class="cx-muted" style="margin-top:10px">线上账号配置在 Render 服务的 Environment：ADMIN_USERNAME / ADMIN_PASSWORD。</p>
     </div>`;
 
   const submit = async () => {
@@ -75,7 +75,15 @@ function renderGate() {
 // ---- 作品列表 --------------------------------------------------------------
 
 function renderList() {
-  countEl.textContent = `共 ${works.length} 件`;
+  const totals = works.reduce(
+    (sum, work) => ({
+      support: sum.support + (Number(work.supportCount) || 0),
+      intent: sum.intent + (Number(work.intentCount) || 0),
+      comment: sum.comment + (Number(work.commentCount) || 0)
+    }),
+    { support: 0, intent: 0, comment: 0 }
+  );
+  countEl.textContent = `作品 ${works.length} · 支持 ${totals.support} · 想买 ${totals.intent} · 评论 ${totals.comment}`;
   if (!works.length) {
     listEl.innerHTML = `<div class="cx-empty" style="padding:26px 14px">还没有顾客提交作品。</div>`;
     return;

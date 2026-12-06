@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { appendFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
@@ -31,6 +31,19 @@ const DATA_DIR = path.join(__dirname, "data");
 const USERS_PATH = path.join(DATA_DIR, "users.json");
 const SECRET_PATH = path.join(DATA_DIR, "auth-secret.txt");
 const products = JSON.parse(await readFile(PRODUCTS_PATH, "utf8"));
+const productQrPaths = new Map();
+for (const directory of ["mini_qrcode_export", "mini_qrcode_export_download"]) {
+  try {
+    for (const fileName of await readdir(path.join(PUBLIC_DIR, directory))) {
+      const match = directory === "mini_qrcode_export_download"
+        ? fileName.match(/^product-(\d+)\.jpg$/)
+        : fileName.match(/^微信小程序码_(\d+)_/);
+      if (match) productQrPaths.set(match[1], `/${directory}/${encodeURIComponent(fileName)}`);
+    }
+  } catch {
+    // 本地开发时允许尚未配置二维码素材。
+  }
+}
 
 // ---- 聚餐演示（同桌点单）----------------------------------------------------
 // 课堂演示只精选 4 款商品，并给每款配一张写实图用于大屏摆盘。
@@ -955,7 +968,7 @@ const GIFT_PRODUCTS = products
       emoji: giftEmoji(item),
       theme: giftTheme(item),
       fulfillment: giftFulfillment(item),
-      qrCodePath: item.qrCodePath || ""
+      qrCodePath: productQrPaths.get(productId) || ""
     };
   });
 

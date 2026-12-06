@@ -540,6 +540,11 @@ img {
   margin-top: 16px;
 }
 
+.cx-col-1 .cx-panel {
+  position: sticky;
+  top: 80px;
+}
+
 .cx-panel-title {
   display: flex;
   align-items: center;
@@ -564,6 +569,29 @@ img {
 }
 
 /* 商品列表 */
+.cx-product-list {
+  max-height: min(58vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-color: var(--gold) var(--cream-2);
+  scrollbar-width: thin;
+}
+
+.cx-product-list::-webkit-scrollbar {
+  width: 7px;
+}
+
+.cx-product-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.cx-product-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--cream-2);
+}
+
 .cx-product {
   display: flex;
   gap: 12px;
@@ -612,6 +640,13 @@ img {
 .cx-product-info .cx-spec {
   font-size: 12px;
   color: var(--brown-soft);
+}
+
+.cx-product-qr {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--gold-dark);
+  font-size: 11px;
 }
 
 .cx-product-info .cx-price {
@@ -1392,6 +1427,12 @@ img {
   }
   .cx-studio {
     padding-bottom: 130px;
+  }
+  .cx-col-1 .cx-panel {
+    position: static;
+  }
+  .cx-product-list {
+    max-height: 48vh;
   }
 }
 

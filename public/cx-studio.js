@@ -107,15 +107,13 @@ function renderCategories() {
     counts.set(category, (counts.get(category) || 0) + 1);
   }
   const categories = [
-    `<button class="cx-scene-opt${state.category === "all" ? " active" : ""}" data-cat="all" type="button">全部商品（${state.products.length}）</button>`,
+    `<option value="all">全部商品（${state.products.length}）</option>`,
     ...[...counts.entries()].map(
-      ([category, count]) => `
-        <button class="cx-scene-opt${state.category === category ? " active" : ""}" data-cat="${escapeHtml(category)}" type="button">
-          ${escapeHtml(category)}（${count}）
-        </button>`
+      ([category, count]) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}（${count}）</option>`
     )
   ];
   els.categories.innerHTML = categories.join("");
+  els.categories.value = state.category;
 }
 
 function renderProducts() {
@@ -136,6 +134,9 @@ function renderProducts() {
       const visual = product.image
         ? `<img src="${escapeHtml(product.image)}" alt="" />`
         : `<div class="cx-product-placeholder" aria-hidden="true">${escapeHtml(product.emoji || "🎁")}</div>`;
+      const qrLink = product.qrCodePath
+        ? `<a class="cx-product-qr" href="${escapeHtml(product.qrCodePath)}" target="_blank" rel="noopener">查看小程序码 ↗</a>`
+        : "";
       const action = qty
         ? `<div class="cx-qty" data-id="${product.productId}">
              <button data-act="dec" type="button">−</button><span>${qty}</span><button data-act="inc" type="button">+</button>
@@ -147,6 +148,7 @@ function renderProducts() {
           <div class="cx-product-info">
             <h4>${escapeHtml(product.name)}</h4>
             <div class="cx-spec">${escapeHtml(product.brand)} · ${escapeHtml(product.specLabel)}</div>
+            ${qrLink}
             <div class="cx-price">${money(product.price)}</div>
             <div class="cx-product-actions">${action}</div>
           </div>
@@ -259,10 +261,8 @@ async function saveDraft(manual) {
 
 // ---- 交互 ------------------------------------------------------------------
 
-els.categories.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-cat]");
-  if (!button) return;
-  state.category = button.dataset.cat || "all";
+els.categories.addEventListener("change", () => {
+  state.category = els.categories.value || "all";
   renderAll();
 });
 els.search.addEventListener("input", renderProducts);
