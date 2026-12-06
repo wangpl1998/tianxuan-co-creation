@@ -60,7 +60,9 @@ Event types sent to the client: `meta`, `recommendations`, `token`, `error`, `do
 
 ### Product Data
 
-Product catalog lives in `public/data/products.json` (55 products, generated from `商品.xlsx` + QR images). Each product has `productId`, `name`, `brand`, `category1/2/3`, `priceMin/Max`, `specs` array, `qrCodePath`, and a precomputed `searchText` field for keyword matching.
+Product catalog lives in `public/data/products.json`, generated from `商品.xlsx` + QR images. `build-data.py` keeps only the `食品酒饮` (food & drink) category, so the catalog reflects the shop's actual range. Each product has `productId`, `name`, `brand`, `category1/2/3`, `priceMin/Max`, `specs` array, `qrCodePath`, and a precomputed `searchText` field for keyword matching.
+
+The mini-program export spreadsheet uses inline strings and sometimes writes an incorrect `dimension` (e.g. `A1`), so `build-data.py` parses the worksheet XML directly instead of relying on `openpyxl`.
 
 ### Auth (optional)
 

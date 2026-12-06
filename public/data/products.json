@@ -1,28 +1,5 @@
 [
   {
-    "productId": "5121015",
-    "name": "韩国SANBO 原味可可茶包",
-    "merchant": "天选铺子",
-    "brand": "SANBO",
-    "category1": "食品酒饮",
-    "category2": "休闲食品",
-    "category3": "巧克力",
-    "priceMin": 91.5,
-    "priceMax": 91.5,
-    "specs": [
-      {
-        "skuId": "5427101",
-        "skuCode": "20000219454-K",
-        "value": "3g/11包/盒",
-        "price": 91.5
-      }
-    ],
-    "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5121015_%E9%9F%A9%E5%9B%BDSANBO%20%E5%8E%9F%E5%91%B3%E5%8F%AF%E5%8F%AF%E8%8C%B6%E5%8C%85.jpg",
-    "qrFileName": "微信小程序码_5121015_韩国SANBO 原味可可茶包.jpg",
-    "hasQrCode": true,
-    "searchText": "韩国SANBO 原味可可茶包 天选铺子 SANBO 食品酒饮 休闲食品 巧克力 3g/11包/盒"
-  },
-  {
     "productId": "5034857",
     "name": "三只松鼠 （TQ）迎富礼盒128型1243g 坚果礼如意礼瑞橙款",
     "merchant": "天选铺子",
@@ -214,14 +191,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 181,
-    "priceMax": 181,
+    "priceMin": 191,
+    "priceMax": 191,
     "specs": [
       {
         "skuId": "5339867",
         "skuCode": "20000223300-W",
         "value": "甄选零食礼盒1223g",
-        "price": 181
+        "price": 191
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034852_%E6%97%A0%E7%A9%B7%20%E5%B9%B4%E8%B4%A7%E9%9B%B6%E9%A3%9F%E5%A4%A7%E7%A4%BC%E5%8C%85.jpg",
@@ -237,14 +214,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 75,
-    "priceMax": 75,
+    "priceMin": 79,
+    "priceMax": 79,
     "specs": [
       {
         "skuId": "5339866",
         "skuCode": "20000223354-W",
         "value": "欢乐缤纷礼盒473g",
-        "price": 75
+        "price": 79
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034851_%E6%97%A0%E7%A9%B7%20%E5%B9%B4%E8%B4%A7%E9%9B%B6%E9%A3%9F%E5%A4%A7%E7%A4%BC%E5%8C%85.jpg",
@@ -260,14 +237,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 155,
-    "priceMax": 155,
+    "priceMin": 163,
+    "priceMax": 163,
     "specs": [
       {
         "skuId": "5374771",
         "skuCode": "20000223355-W",
         "value": "无穷盛宴零食大礼盒948g",
-        "price": 155
+        "price": 163
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5069062_%E6%97%A0%E7%A9%B7%20%E5%B9%B4%E8%B4%A7%E9%9B%B6%E9%A3%9F%E7%A4%BC%E7%9B%92.jpg",
@@ -283,14 +260,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 100,
-    "priceMax": 100,
+    "priceMin": 105,
+    "priceMax": 105,
     "specs": [
       {
         "skuId": "5339868",
         "skuCode": "20000223372-W",
         "value": "悦动缤纷礼盒683g",
-        "price": 100
+        "price": 105
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034853_%E6%97%A0%E7%A9%B7%20%E5%B9%B4%E8%B4%A7%E9%9B%B6%E9%A3%9F%E7%A4%BC%E7%9B%92.jpg",
@@ -306,14 +283,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 115,
-    "priceMax": 115,
+    "priceMin": 121,
+    "priceMax": 121,
     "specs": [
       {
         "skuId": "5374770",
         "skuCode": "20000223330-W",
         "value": "无穷畅享礼盒889g",
-        "price": 115
+        "price": 121
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5069061_%E6%97%A0%E7%A9%B7%20%E8%82%89%E7%B1%BB%E9%9B%B6%E9%A3%9F%E5%A4%A7%E7%A4%BC%E5%8C%85.jpg",
@@ -329,14 +306,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 67,
-    "priceMax": 67,
+    "priceMin": 71,
+    "priceMax": 71,
     "specs": [
       {
         "skuId": "5339869",
         "skuCode": "20000223352-W",
         "value": "22周年经典礼盒413g",
-        "price": 67
+        "price": 71
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034854_%E6%97%A0%E7%A9%B7%20%E8%82%89%E7%B1%BB%E9%9B%B6%E9%A3%9F%E5%A4%A7%E7%A4%BC%E5%8C%85.jpg",
@@ -352,14 +329,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 85,
-    "priceMax": 85,
+    "priceMin": 90,
+    "priceMax": 90,
     "specs": [
       {
         "skuId": "5339865",
         "skuCode": "20000223373-W",
         "value": "新百福礼盒465g",
-        "price": 85
+        "price": 90
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034850_%E6%97%A0%E7%A9%B7%20%E8%82%89%E7%B1%BB%E9%9B%B6%E9%A3%9F%E5%A4%A7%E7%A4%BC%E5%8C%85.jpg",
@@ -375,14 +352,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "其他休闲零食",
-    "priceMin": 89,
-    "priceMax": 89,
+    "priceMin": 80,
+    "priceMax": 80,
     "specs": [
       {
         "skuId": "5340011",
         "skuCode": "SP2112080024-G",
         "value": "500g/盒",
-        "price": 89
+        "price": 80
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034908_%E3%80%90%E6%A6%B4%E8%8A%92%E4%B8%80%E5%88%BB6%E8%8B%B1%E5%AF%B8%E6%A6%B4%E8%8E%B2%E5%8D%83%E5%B1%82%E3%80%91%EF%BC%88%E5%86%B7%E9%93%BE%E5%95%86%E5%93%81%E4%B8%8D%E6%94%AF%E6%8C%81%E6%97%A0%E7%90%86%E7%94%B1%E9%80%80%E8%B4%A7%EF%BC%89.jpg",
@@ -513,14 +490,14 @@
     "category1": "食品酒饮",
     "category2": "休闲食品",
     "category3": "方便速食",
-    "priceMin": 40,
-    "priceMax": 40,
+    "priceMin": 41,
+    "priceMax": 41,
     "specs": [
       {
         "skuId": "5339842",
         "skuCode": "20000227945-W",
         "value": "泡芙(45g*2枚)*2盒",
-        "price": 40
+        "price": 41
       }
     ],
     "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5034828_%E6%A6%B4%E8%8A%92%E4%B8%80%E5%88%BB%20%E9%A6%96%E5%88%9B%E5%86%B7%E7%83%AD%E5%8F%8C%E5%90%83%E6%A6%B4%E8%8E%B2%E6%9E%9C%E8%82%89%E6%B3%A1%E8%8A%99.jpg",
@@ -759,29 +736,6 @@
     "searchText": "锋味派鲜糯上汤粽6粒装-0.6kg 天选铺子 锋味派 食品酒饮 休闲食品 方便速食 600"
   },
   {
-    "productId": "5069067",
-    "name": "天然紫水晶",
-    "merchant": "天选铺子",
-    "brand": "其他",
-    "category1": "钟表饰品",
-    "category2": "时尚饰品",
-    "category3": "手链",
-    "priceMin": 0.01,
-    "priceMax": 0.01,
-    "specs": [
-      {
-        "skuId": "5374776",
-        "skuCode": "20000226491-W",
-        "value": "产地：中国 ;",
-        "price": 0.01
-      }
-    ],
-    "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_5069067_%E5%A4%A9%E7%84%B6%E7%B4%AB%E6%B0%B4%E6%99%B6.jpg",
-    "qrFileName": "微信小程序码_5069067_天然紫水晶.jpg",
-    "hasQrCode": true,
-    "searchText": "天然紫水晶 天选铺子 其他 钟表饰品 时尚饰品 手链 产地：中国 ;"
-  },
-  {
     "productId": "5121018",
     "name": "智利进口西梅3J级巨无霸3斤装",
     "merchant": "天选铺子",
@@ -966,29 +920,6 @@
     "searchText": "莱柯觅Lucky Me菲律宾品牌方便面 泰国进口原味捞面拌面(60克*6包)袋装 天选铺子 猫王 食品酒饮 粮油食杂 面条 60克*6包"
   },
   {
-    "productId": "4991195",
-    "name": "日本Sony Corporation索尼无线蓝牙降噪头戴式耳机XM4 黑色",
-    "merchant": "天选铺子",
-    "brand": "索尼",
-    "category1": "电子产品",
-    "category2": "耳机",
-    "category3": "入耳式耳机",
-    "priceMin": 1699,
-    "priceMax": 1699,
-    "specs": [
-      {
-        "skuId": "5295947",
-        "skuCode": "JJ2111120131-W",
-        "value": "盒",
-        "price": 1699
-      }
-    ],
-    "qrCodePath": "/mini_qrcode_export/%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F%E7%A0%81_4991195_%E6%97%A5%E6%9C%ACSony%20Corporation%E7%B4%A2%E5%B0%BC%E6%97%A0%E7%BA%BF%E8%93%9D%E7%89%99%E9%99%8D%E5%99%AA%E5%A4%B4%E6%88%B4%E5%BC%8F%E8%80%B3%E6%9C%BAXM4%20%E9%BB%91%E8%89%B2.jpg",
-    "qrFileName": "微信小程序码_4991195_日本Sony Corporation索尼无线蓝牙降噪头戴式耳机XM4 黑色.jpg",
-    "hasQrCode": true,
-    "searchText": "日本Sony Corporation索尼无线蓝牙降噪头戴式耳机XM4 黑色 天选铺子 索尼 电子产品 耳机 入耳式耳机 盒"
-  },
-  {
     "productId": "5034837",
     "name": "澳大利亚巨石姜汁利口葡萄酒(绿标)",
     "merchant": "天选铺子",
@@ -1150,6 +1081,98 @@
     "searchText": "雷克菲尔金佰灵赤霞珠干红葡萄酒 天选铺子 雷克菲尔 食品酒饮 酒水 葡萄酒&果酒 750ml/瓶"
   },
   {
+    "productId": "5121033",
+    "name": "GLICO格力高 Pocky百奇巧克力饼干140g（8袋分装）*2盒装 巧克力味",
+    "merchant": "天选铺子",
+    "brand": "格力高",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "其他休闲零食",
+    "priceMin": 36.5,
+    "priceMax": 36.5,
+    "specs": [
+      {
+        "skuId": "5427121",
+        "skuCode": "20000097119-W",
+        "value": "280g/组",
+        "price": 36.5
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "GLICO格力高 Pocky百奇巧克力饼干140g（8袋分装）*2盒装 巧克力味 天选铺子 格力高 食品酒饮 休闲食品 其他休闲零食 280g/组"
+  },
+  {
+    "productId": "5121029",
+    "name": "GLICO格力高 百醇注心饼干48g系列3盒装（抹茶慕斯味+红酒巧克力味+巧克力味）",
+    "merchant": "天选铺子",
+    "brand": "格力高",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "其他休闲零食",
+    "priceMin": 25,
+    "priceMax": 25,
+    "specs": [
+      {
+        "skuId": "5427119",
+        "skuCode": "20000097093-W",
+        "value": "144g/组",
+        "price": 25
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "GLICO格力高 百醇注心饼干48g系列3盒装（抹茶慕斯味+红酒巧克力味+巧克力味） 天选铺子 格力高 食品酒饮 休闲食品 其他休闲零食 144g/组"
+  },
+  {
+    "productId": "5121036",
+    "name": "榴芒一刻  蛋黄酥",
+    "merchant": "天选铺子",
+    "brand": "榴芒一刻",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "饼干&糕点",
+    "priceMin": 32,
+    "priceMax": 32,
+    "specs": [
+      {
+        "skuId": "5427124",
+        "skuCode": "20000050716-W",
+        "value": "55g*6枚",
+        "price": 32
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "榴芒一刻  蛋黄酥 天选铺子 榴芒一刻 食品酒饮 休闲食品 饼干&糕点 55g*6枚"
+  },
+  {
+    "productId": "5121035",
+    "name": "榴芒一刻  蛋黄酥+榴莲酥",
+    "merchant": "天选铺子",
+    "brand": "榴芒一刻",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "饼干&糕点",
+    "priceMin": 63,
+    "priceMax": 63,
+    "specs": [
+      {
+        "skuId": "5427123",
+        "skuCode": "20000050717-W",
+        "value": "双酥各一盒55g*6枚",
+        "price": 63
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "榴芒一刻  蛋黄酥+榴莲酥 天选铺子 榴芒一刻 食品酒饮 休闲食品 饼干&糕点 双酥各一盒55g*6枚"
+  },
+  {
     "productId": "5034907",
     "name": "榴芒一刻 常温月满金秋榴莲奶黄软心月饼礼盒55g*8枚/盒【配手提袋】",
     "merchant": "天选铺子",
@@ -1275,5 +1298,1190 @@
     "qrFileName": "",
     "hasQrCode": false,
     "searchText": "蒙崴山M.Y.SAN歌汉Graham菲律宾进口蜂蜜全麦饼干250g/袋 醇香酥脆健康 天选铺子 猫王 食品酒饮 休闲食品 饼干&糕点 250g"
+  },
+  {
+    "productId": "5121037",
+    "name": "良品铺子 心意礼祥龙献瑞",
+    "merchant": "天选铺子",
+    "brand": "良品铺子",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "坚果&炒货",
+    "priceMin": 77,
+    "priceMax": 77,
+    "specs": [
+      {
+        "skuId": "5427125",
+        "skuCode": "20000051621-W",
+        "value": "1017g/盒，奶香核桃100g*1 山楂片100g*1 沙拉薯条140g*1 素大刀肉35g*1 兰花豆(牛肉味)180g*1 糯米小麻花(原味)160g*1 天日盐小圆饼102g*1 鲜炖银耳羹200g*1",
+        "price": 77
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "良品铺子 心意礼祥龙献瑞 天选铺子 良品铺子 食品酒饮 休闲食品 坚果&炒货 1017g/盒，奶香核桃100g*1 山楂片100g*1 沙拉薯条140g*1 素大刀肉35g*1 兰花豆(牛肉味)180g*1 糯米小麻花(原味)160g*1 天日盐小圆饼102g*1 鲜炖银耳羹200g*1"
+  },
+  {
+    "productId": "5121039",
+    "name": "良品铺子 良品甄选礼",
+    "merchant": "天选铺子",
+    "brand": "良品铺子",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "坚果&炒货",
+    "priceMin": 77,
+    "priceMax": 77,
+    "specs": [
+      {
+        "skuId": "5427126",
+        "skuCode": "20000051580-W",
+        "value": "1057g/盒，奶香核桃160g*1 高蛋白肉脯60g*1 无核白葡萄干100g*1 兰花豆(牛肉味)180g*1 糯米小麻花（原味）160g*1 大面筋(香辣味)95g*1 天日盐小圆饼102g*1 鲜炖银耳羹200g*1",
+        "price": 77
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "良品铺子 良品甄选礼 天选铺子 良品铺子 食品酒饮 休闲食品 坚果&炒货 1057g/盒，奶香核桃160g*1 高蛋白肉脯60g*1 无核白葡萄干100g*1 兰花豆(牛肉味)180g*1 糯米小麻花（原味）160g*1 大面筋(香辣味)95g*1 天日盐小圆饼102g*1 鲜炖银耳羹200g*1"
+  },
+  {
+    "productId": "5121038",
+    "name": "良品铺子零食畅享包-超值礼",
+    "merchant": "天选铺子",
+    "brand": "良品铺子",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "坚果&炒货",
+    "priceMin": 51,
+    "priceMax": 51,
+    "specs": [
+      {
+        "skuId": "5427127",
+        "skuCode": "20000051581-W",
+        "value": "约450G/盒，糯米小麻花（原味）160g*1 虾片（烧烤味）25g*1 猪肉脯*1 多味花生*1 海带结（香辣味）*2 Q爽豆干（麻辣味）*2 香卤铁蛋（五香味）*2 鱼豆腐（烧烤味）*3 炒米（原味）*1 无核白葡萄干*1",
+        "price": 51
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "良品铺子零食畅享包-超值礼 天选铺子 良品铺子 食品酒饮 休闲食品 坚果&炒货 约450G/盒，糯米小麻花（原味）160g*1 虾片（烧烤味）25g*1 猪肉脯*1 多味花生*1 海带结（香辣味）*2 Q爽豆干（麻辣味）*2 香卤铁蛋（五香味）*2 鱼豆腐（烧烤味）*3 炒米（原味）*1 无核白葡萄干*1"
+  },
+  {
+    "productId": "5121019",
+    "name": "诸老大 福满满礼品粽礼盒",
+    "merchant": "天选铺子",
+    "brand": "诸老大",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "方便速食",
+    "priceMin": 80,
+    "priceMax": 80,
+    "specs": [
+      {
+        "skuId": "5427105",
+        "skuCode": "20000228871-W",
+        "value": "1340g",
+        "price": 80
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "诸老大 福满满礼品粽礼盒 天选铺子 诸老大 食品酒饮 休闲食品 方便速食 1340g"
+  },
+  {
+    "productId": "5121028",
+    "name": "诺梵 丝绒生巧抹茶味125g/盒",
+    "merchant": "天选铺子",
+    "brand": "诺梵",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "巧克力",
+    "priceMin": 45,
+    "priceMax": 45,
+    "specs": [
+      {
+        "skuId": "5427116",
+        "skuCode": "20000206421-W",
+        "value": "盒装",
+        "price": 45
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "诺梵 丝绒生巧抹茶味125g/盒 天选铺子 诺梵 食品酒饮 休闲食品 巧克力 盒装"
+  },
+  {
+    "productId": "5121031",
+    "name": "诺梵 可可脂坚果金松露巧克力礼盒500g+红包壳*2+礼袋*1",
+    "merchant": "天选铺子",
+    "brand": "诺梵",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "巧克力",
+    "priceMin": 83.5,
+    "priceMax": 83.5,
+    "specs": [
+      {
+        "skuId": "5427117",
+        "skuCode": "20000195321-W",
+        "value": "新年礼盒",
+        "price": 83.5
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "诺梵 可可脂坚果金松露巧克力礼盒500g+红包壳*2+礼袋*1 天选铺子 诺梵 食品酒饮 休闲食品 巧克力 新年礼盒"
+  },
+  {
+    "productId": "5121032",
+    "name": "诺梵 诺梵丝绒生巧组合（抹茶味125g/盒+原味125g/盒）",
+    "merchant": "天选铺子",
+    "brand": "诺梵",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "巧克力",
+    "priceMin": 70.9,
+    "priceMax": 70.9,
+    "specs": [
+      {
+        "skuId": "5427120",
+        "skuCode": "20000206423-W",
+        "value": "共2盒",
+        "price": 70.9
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "诺梵 诺梵丝绒生巧组合（抹茶味125g/盒+原味125g/盒） 天选铺子 诺梵 食品酒饮 休闲食品 巧克力 共2盒"
+  },
+  {
+    "productId": "5121030",
+    "name": "诺梵 金松露可可脂【金玉满堂】金松露铁盒500g+红包壳*2+礼袋*1",
+    "merchant": "天选铺子",
+    "brand": "诺梵",
+    "category1": "食品酒饮",
+    "category2": "休闲食品",
+    "category3": "巧克力",
+    "priceMin": 67,
+    "priceMax": 67,
+    "specs": [
+      {
+        "skuId": "5427118",
+        "skuCode": "20000195561-W",
+        "value": "新年礼盒",
+        "price": 67
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "诺梵 金松露可可脂【金玉满堂】金松露铁盒500g+红包壳*2+礼袋*1 天选铺子 诺梵 食品酒饮 休闲食品 巧克力 新年礼盒"
+  },
+  {
+    "productId": "5229386",
+    "name": "小茶日记 二芽黄金芽奶白茶明前2026新茶叶自己喝罐装",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 67,
+    "priceMax": 67,
+    "specs": [
+      {
+        "skuId": "5539981",
+        "skuCode": "20000230927-W",
+        "value": "100g/罐",
+        "price": 67
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 二芽黄金芽奶白茶明前2026新茶叶自己喝罐装 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 100g/罐"
+  },
+  {
+    "productId": "5229384",
+    "name": "小茶日记 特级金骏眉红茶浓香型武夷正宗茶叶自己喝送礼正品罐装",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 47,
+    "priceMax": 47,
+    "specs": [
+      {
+        "skuId": "5539979",
+        "skuCode": "20000230911-W",
+        "value": "125g/罐",
+        "price": 47
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 特级金骏眉红茶浓香型武夷正宗茶叶自己喝送礼正品罐装 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g/罐"
+  },
+  {
+    "productId": "5229389",
+    "name": "小茶日记 特级金骏眉红茶浓香型武夷正宗茶叶自己喝送礼罐装配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 81,
+    "priceMax": 81,
+    "specs": [
+      {
+        "skuId": "5539984",
+        "skuCode": "20000230912-W",
+        "value": "125g*2罐",
+        "price": 81
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 特级金骏眉红茶浓香型武夷正宗茶叶自己喝送礼罐装配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g*2罐"
+  },
+  {
+    "productId": "5229390",
+    "name": "小茶日记 特级龙井茶正宗浓香型绿茶嫩芽茶叶罐装配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 104,
+    "priceMax": 104,
+    "specs": [
+      {
+        "skuId": "5539985",
+        "skuCode": "20000230946-W",
+        "value": "125g*2罐",
+        "price": 104
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 特级龙井茶正宗浓香型绿茶嫩芽茶叶罐装配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g*2罐"
+  },
+  {
+    "productId": "5229388",
+    "name": "小茶日记 绿茶 特级信阳毛尖 明前新茶春茶嫩芽茶叶罐装自喝送礼配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 104,
+    "priceMax": 104,
+    "specs": [
+      {
+        "skuId": "5539983",
+        "skuCode": "20000230943-W",
+        "value": "250g*2罐",
+        "price": 104
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 绿茶 特级信阳毛尖 明前新茶春茶嫩芽茶叶罐装自喝送礼配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 250g*2罐"
+  },
+  {
+    "productId": "5229391",
+    "name": "小茶日记 绿茶信阳毛尖2026新茶叶嫩芽罐装配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 81,
+    "priceMax": 81,
+    "specs": [
+      {
+        "skuId": "5539986",
+        "skuCode": "20000230949-W",
+        "value": "125g*2罐",
+        "price": 81
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 绿茶信阳毛尖2026新茶叶嫩芽罐装配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g*2罐"
+  },
+  {
+    "productId": "5229392",
+    "name": "小茶日记 茉莉花茶特级绿茶叶明前新茶川派横州飘雪浓香型罐装配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 81,
+    "priceMax": 81,
+    "specs": [
+      {
+        "skuId": "5539987",
+        "skuCode": "20000230961-W",
+        "value": "125g*2罐",
+        "price": 81
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 茉莉花茶特级绿茶叶明前新茶川派横州飘雪浓香型罐装配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g*2罐"
+  },
+  {
+    "productId": "5229393",
+    "name": "小茶日记 茶叶武夷山红茶细条正山小种浓香型500g高品质茶叶礼盒配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 81,
+    "priceMax": 81,
+    "specs": [
+      {
+        "skuId": "5539988",
+        "skuCode": "20000230935-W",
+        "value": "250g*2罐",
+        "price": 81
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 茶叶武夷山红茶细条正山小种浓香型500g高品质茶叶礼盒配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 250g*2罐"
+  },
+  {
+    "productId": "5229385",
+    "name": "小茶日记 茶叶红茶 滇红云南凤庆古树功夫红茶自己喝罐装送礼配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 81,
+    "priceMax": 81,
+    "specs": [
+      {
+        "skuId": "5539980",
+        "skuCode": "20000230870-W",
+        "value": "125g*2罐",
+        "price": 81
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 茶叶红茶 滇红云南凤庆古树功夫红茶自己喝罐装送礼配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 125g*2罐"
+  },
+  {
+    "productId": "5229387",
+    "name": "小茶日记 金骏眉红茶 2026新茶武夷山桐木关特级茶叶送长辈送领导罐装配礼袋",
+    "merchant": "天选铺子",
+    "brand": "小茶日记",
+    "category1": "食品酒饮",
+    "category2": "冲调&保健品",
+    "category3": "茶",
+    "priceMin": 104,
+    "priceMax": 104,
+    "specs": [
+      {
+        "skuId": "5539982",
+        "skuCode": "20000230931-W",
+        "value": "三芽250g*2罐",
+        "price": 104
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "小茶日记 金骏眉红茶 2026新茶武夷山桐木关特级茶叶送长辈送领导罐装配礼袋 天选铺子 小茶日记 食品酒饮 冲调&保健品 茶 三芽250g*2罐"
+  },
+  {
+    "productId": "5121040",
+    "name": "印尼Sedaap辉英喜达 印尼拌面杯面经典口味",
+    "merchant": "天选铺子",
+    "brand": "辉英喜达",
+    "category1": "食品酒饮",
+    "category2": "粮油食杂",
+    "category3": "速食食品",
+    "priceMin": 5,
+    "priceMax": 5,
+    "specs": [
+      {
+        "skuId": "5427128",
+        "skuCode": "20000061869-W",
+        "value": "81g",
+        "price": 5
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "印尼Sedaap辉英喜达 印尼拌面杯面经典口味 天选铺子 辉英喜达 食品酒饮 粮油食杂 速食食品 81g"
+  },
+  {
+    "productId": "5248964",
+    "name": "【促销装】凯森霞多丽干白葡萄酒750ml*6",
+    "merchant": "天选铺子",
+    "brand": "凯森",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 273,
+    "priceMax": 273,
+    "specs": [
+      {
+        "skuId": "5560156",
+        "skuCode": "20000227674-W",
+        "value": "750ml*6瓶/箱",
+        "price": 273
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【促销装】凯森霞多丽干白葡萄酒750ml*6 天选铺子 凯森 食品酒饮 酒水 葡萄酒&果酒 750ml*6瓶/箱"
+  },
+  {
+    "productId": "5248977",
+    "name": "凯森西拉干红葡萄酒750ml*2",
+    "merchant": "天选铺子",
+    "brand": "凯森",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 105,
+    "priceMax": 105,
+    "specs": [
+      {
+        "skuId": "5560195",
+        "skuCode": "20000227688-W",
+        "value": "750ml*2瓶",
+        "price": 105
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "凯森西拉干红葡萄酒750ml*2 天选铺子 凯森 食品酒饮 酒水 葡萄酒&果酒 750ml*2瓶"
+  },
+  {
+    "productId": "5248971",
+    "name": "凯森霞多丽干白葡萄酒750ml*2",
+    "merchant": "天选铺子",
+    "brand": "凯森",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 105,
+    "priceMax": 105,
+    "specs": [
+      {
+        "skuId": "5560189",
+        "skuCode": "20000227666-W",
+        "value": "750ml*2瓶",
+        "price": 105
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "凯森霞多丽干白葡萄酒750ml*2 天选铺子 凯森 食品酒饮 酒水 葡萄酒&果酒 750ml*2瓶"
+  },
+  {
+    "productId": "5248969",
+    "name": "古老方舟干红葡萄酒750ml*2",
+    "merchant": "天选铺子",
+    "brand": "古老方舟",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 105,
+    "priceMax": 105,
+    "specs": [
+      {
+        "skuId": "5560187",
+        "skuCode": "20000227630-W",
+        "value": "750ml*2瓶",
+        "price": 105
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "古老方舟干红葡萄酒750ml*2 天选铺子 古老方舟 食品酒饮 酒水 葡萄酒&果酒 750ml*2瓶"
+  },
+  {
+    "productId": "5248973",
+    "name": "【礼盒装】Penfolds奔富一号法国干红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "奔富",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "其他酒水",
+    "priceMin": 426,
+    "priceMax": 426,
+    "specs": [
+      {
+        "skuId": "5560191",
+        "skuCode": "20000222645-W",
+        "value": "750ml*2/瓶",
+        "price": 426
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【礼盒装】Penfolds奔富一号法国干红葡萄酒 天选铺子 奔富 食品酒饮 酒水 其他酒水 750ml*2/瓶"
+  },
+  {
+    "productId": "5248983",
+    "name": "【箱装】威卡菲圣安莎当妮白葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 2485,
+    "priceMax": 2485,
+    "specs": [
+      {
+        "skuId": "5560200",
+        "skuCode": "20000228491-W",
+        "value": "共750ml （6瓶/箱）",
+        "price": 2485
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲圣安莎当妮白葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml （6瓶/箱）"
+  },
+  {
+    "productId": "5248987",
+    "name": "【箱装】威卡菲庄园西拉红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 910,
+    "priceMax": 910,
+    "specs": [
+      {
+        "skuId": "5560205",
+        "skuCode": "20000228430-W",
+        "value": "共750ml （6瓶/箱）",
+        "price": 910
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲庄园西拉红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml （6瓶/箱）"
+  },
+  {
+    "productId": "5248980",
+    "name": "【箱装】威卡菲庄园赤霞珠红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 910,
+    "priceMax": 910,
+    "specs": [
+      {
+        "skuId": "5560198",
+        "skuCode": "20000228495-W",
+        "value": "共750ml （6瓶/箱）",
+        "price": 910
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲庄园赤霞珠红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml （6瓶/箱）"
+  },
+  {
+    "productId": "5248985",
+    "name": "【箱装】威卡菲庄园雷司令白葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 910,
+    "priceMax": 910,
+    "specs": [
+      {
+        "skuId": "5560203",
+        "skuCode": "20000228490-W",
+        "value": "共750ml （6瓶/箱）",
+        "price": 910
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲庄园雷司令白葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml （6瓶/箱）"
+  },
+  {
+    "productId": "5248979",
+    "name": "【箱装】威卡菲海马缘西拉红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 1505,
+    "priceMax": 1505,
+    "specs": [
+      {
+        "skuId": "5560197",
+        "skuCode": "20000228442-W",
+        "value": "共750ml（6瓶/箱）",
+        "price": 1505
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲海马缘西拉红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml（6瓶/箱）"
+  },
+  {
+    "productId": "5248986",
+    "name": "【箱装】威卡菲海马缘赤霞珠红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 1505,
+    "priceMax": 1505,
+    "specs": [
+      {
+        "skuId": "5560204",
+        "skuCode": "20000228445-W",
+        "value": "共750ml（6瓶/箱）",
+        "price": 1505
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【箱装】威卡菲海马缘赤霞珠红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 共750ml（6瓶/箱）"
+  },
+  {
+    "productId": "5248974",
+    "name": "威卡菲圣安赤霞珠红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 560,
+    "priceMax": 560,
+    "specs": [
+      {
+        "skuId": "5560192",
+        "skuCode": "20000228493-W",
+        "value": "750ml",
+        "price": 560
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲圣安赤霞珠红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248978",
+    "name": "威卡菲圣安雷司令白葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 420,
+    "priceMax": 420,
+    "specs": [
+      {
+        "skuId": "5560196",
+        "skuCode": "20000228502-W",
+        "value": "750ml",
+        "price": 420
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲圣安雷司令白葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248981",
+    "name": "威卡菲庄园莎当妮白葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 158,
+    "priceMax": 158,
+    "specs": [
+      {
+        "skuId": "5560199",
+        "skuCode": "20000228501-W",
+        "value": "750ml",
+        "price": 158
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲庄园莎当妮白葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248972",
+    "name": "威卡菲庄园西拉红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 158,
+    "priceMax": 158,
+    "specs": [
+      {
+        "skuId": "5560190",
+        "skuCode": "20000228521-W",
+        "value": "750ml",
+        "price": 158
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲庄园西拉红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248970",
+    "name": "威卡菲庄园赤霞珠红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 158,
+    "priceMax": 158,
+    "specs": [
+      {
+        "skuId": "5560188",
+        "skuCode": "20000228496-W",
+        "value": "750ml",
+        "price": 158
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲庄园赤霞珠红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248975",
+    "name": "威卡菲庄园雷司令白葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 158,
+    "priceMax": 158,
+    "specs": [
+      {
+        "skuId": "5560193",
+        "skuCode": "20000228443-W",
+        "value": "750ml",
+        "price": 158
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲庄园雷司令白葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248984",
+    "name": "威卡菲开拓者西拉红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 1400,
+    "priceMax": 1400,
+    "specs": [
+      {
+        "skuId": "5560202",
+        "skuCode": "20000228489-W",
+        "value": "750ml",
+        "price": 1400
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲开拓者西拉红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248968",
+    "name": "威卡菲海马缘西拉红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 257,
+    "priceMax": 257,
+    "specs": [
+      {
+        "skuId": "5560186",
+        "skuCode": "20000228444-W",
+        "value": "750ml",
+        "price": 257
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲海马缘西拉红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248976",
+    "name": "威卡菲海马缘赤霞珠红葡萄酒",
+    "merchant": "天选铺子",
+    "brand": "威卡菲",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 258,
+    "priceMax": 258,
+    "specs": [
+      {
+        "skuId": "5560194",
+        "skuCode": "20000228522-W",
+        "value": "750ml",
+        "price": 258
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "威卡菲海马缘赤霞珠红葡萄酒 天选铺子 威卡菲 食品酒饮 酒水 葡萄酒&果酒 750ml"
+  },
+  {
+    "productId": "5248963",
+    "name": "雷则城堡  法国进口雷则城堡海神殿XO白兰地",
+    "merchant": "天选铺子",
+    "brand": "雷则城堡",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "洋酒",
+    "priceMin": 69,
+    "priceMax": 69,
+    "specs": [
+      {
+        "skuId": "5560155",
+        "skuCode": "20000087563-W",
+        "value": "700ml*1瓶 送礼袋",
+        "price": 69
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "雷则城堡  法国进口雷则城堡海神殿XO白兰地 天选铺子 雷则城堡 食品酒饮 酒水 洋酒 700ml*1瓶 送礼袋"
+  },
+  {
+    "productId": "5248967",
+    "name": "【促销装】马伦堡精选霞多丽干白葡萄酒750ml*6",
+    "merchant": "天选铺子",
+    "brand": "马伦堡",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 273,
+    "priceMax": 273,
+    "specs": [
+      {
+        "skuId": "5560185",
+        "skuCode": "20000227689-W",
+        "value": "750ml*6瓶/箱",
+        "price": 273
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "【促销装】马伦堡精选霞多丽干白葡萄酒750ml*6 天选铺子 马伦堡 食品酒饮 酒水 葡萄酒&果酒 750ml*6瓶/箱"
+  },
+  {
+    "productId": "5248982",
+    "name": "马伦堡精选霞多丽干白葡萄酒750ml*2",
+    "merchant": "天选铺子",
+    "brand": "马伦堡",
+    "category1": "食品酒饮",
+    "category2": "酒水",
+    "category3": "葡萄酒&果酒",
+    "priceMin": 105,
+    "priceMax": 105,
+    "specs": [
+      {
+        "skuId": "5560201",
+        "skuCode": "20000227667-W",
+        "value": "750ml*2瓶",
+        "price": 105
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "马伦堡精选霞多丽干白葡萄酒750ml*2 天选铺子 马伦堡 食品酒饮 酒水 葡萄酒&果酒 750ml*2瓶"
+  },
+  {
+    "productId": "5121022",
+    "name": "光合植造 超级生活刺梨西柚混合果蔬汁发光瓶310ml*6瓶",
+    "merchant": "天选铺子",
+    "brand": "光合植造",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "其他水&饮料",
+    "priceMin": 30,
+    "priceMax": 30,
+    "specs": [
+      {
+        "skuId": "5427109",
+        "skuCode": "20000210258-W",
+        "value": "组",
+        "price": 30
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "光合植造 超级生活刺梨西柚混合果蔬汁发光瓶310ml*6瓶 天选铺子 光合植造 食品酒饮 饮料 其他水&饮料 组"
+  },
+  {
+    "productId": "5121021",
+    "name": "光合植造 超级生活羽衣甘蓝青瓜混合果蔬汁轻盈瓶310ml*6瓶",
+    "merchant": "天选铺子",
+    "brand": "光合植造",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "其他水&饮料",
+    "priceMin": 30,
+    "priceMax": 30,
+    "specs": [
+      {
+        "skuId": "5427107",
+        "skuCode": "20000210272-W",
+        "value": "组",
+        "price": 30
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "光合植造 超级生活羽衣甘蓝青瓜混合果蔬汁轻盈瓶310ml*6瓶 天选铺子 光合植造 食品酒饮 饮料 其他水&饮料 组"
+  },
+  {
+    "productId": "5121024",
+    "name": "光合植造 超级生活芭乐巴西莓混合果蔬汁粉颜瓶310ml*6瓶",
+    "merchant": "天选铺子",
+    "brand": "光合植造",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "其他水&饮料",
+    "priceMin": 30,
+    "priceMax": 30,
+    "specs": [
+      {
+        "skuId": "5427110",
+        "skuCode": "20000210273-W",
+        "value": "组",
+        "price": 30
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "光合植造 超级生活芭乐巴西莓混合果蔬汁粉颜瓶310ml*6瓶 天选铺子 光合植造 食品酒饮 饮料 其他水&饮料 组"
+  },
+  {
+    "productId": "5121023",
+    "name": "光合植造 车厘知道100%车厘子复合果汁280ml*6瓶",
+    "merchant": "天选铺子",
+    "brand": "光合植造",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "果汁",
+    "priceMin": 37,
+    "priceMax": 37,
+    "specs": [
+      {
+        "skuId": "5427108",
+        "skuCode": "20000118393-W",
+        "value": "1890",
+        "price": 37
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "光合植造 车厘知道100%车厘子复合果汁280ml*6瓶 天选铺子 光合植造 食品酒饮 饮料 果汁 1890"
+  },
+  {
+    "productId": "5121034",
+    "name": "X-MOTION响动等渗电解质饮料",
+    "merchant": "天选铺子",
+    "brand": "响动",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "功能性饮料",
+    "priceMin": 4,
+    "priceMax": 4,
+    "specs": [
+      {
+        "skuId": "5427122",
+        "skuCode": "20000158994-W",
+        "value": "350ml/瓶",
+        "price": 4
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "X-MOTION响动等渗电解质饮料 天选铺子 响动 食品酒饮 饮料 功能性饮料 350ml/瓶"
+  },
+  {
+    "productId": "5121027",
+    "name": "椰子知道 0糖鲜椰汁1L/瓶装",
+    "merchant": "天选铺子",
+    "brand": "椰子知道",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "其他水&饮料",
+    "priceMin": 18,
+    "priceMax": 84,
+    "specs": [
+      {
+        "skuId": "5427114",
+        "skuCode": "20000118397-W",
+        "value": "6瓶装",
+        "price": 84
+      },
+      {
+        "skuId": "5427115",
+        "skuCode": "20000093422-W",
+        "value": "1瓶",
+        "price": 18
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "椰子知道 0糖鲜椰汁1L/瓶装 天选铺子 椰子知道 食品酒饮 饮料 其他水&饮料 6瓶装 1瓶"
+  },
+  {
+    "productId": "5121026",
+    "name": "椰子知道 100%NFC椰子水 1L/瓶",
+    "merchant": "天选铺子",
+    "brand": "椰子知道",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "果汁",
+    "priceMin": 18,
+    "priceMax": 99,
+    "specs": [
+      {
+        "skuId": "5427112",
+        "skuCode": "20000110190-W",
+        "value": "1L瓶",
+        "price": 18
+      },
+      {
+        "skuId": "5427113",
+        "skuCode": "20000118344-W",
+        "value": "6瓶装",
+        "price": 99
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "椰子知道 100%NFC椰子水 1L/瓶 天选铺子 椰子知道 食品酒饮 饮料 果汁 1L瓶 6瓶装"
+  },
+  {
+    "productId": "5121020",
+    "name": "椰子知道 100%NFC椰子水330ml*6瓶",
+    "merchant": "天选铺子",
+    "brand": "椰子知道",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "果汁",
+    "priceMin": 37,
+    "priceMax": 37,
+    "specs": [
+      {
+        "skuId": "5427106",
+        "skuCode": "20000118229-W",
+        "value": "1980",
+        "price": 37
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "椰子知道 100%NFC椰子水330ml*6瓶 天选铺子 椰子知道 食品酒饮 饮料 果汁 1980"
+  },
+  {
+    "productId": "5121025",
+    "name": "椰子知道 100%椰子水 330ml*12瓶",
+    "merchant": "天选铺子",
+    "brand": "椰子知道",
+    "category1": "食品酒饮",
+    "category2": "饮料",
+    "category3": "果汁",
+    "priceMin": 67,
+    "priceMax": 67,
+    "specs": [
+      {
+        "skuId": "5427111",
+        "skuCode": "20000110192-W",
+        "value": "330ml/瓶",
+        "price": 67
+      }
+    ],
+    "qrCodePath": "",
+    "qrFileName": "",
+    "hasQrCode": false,
+    "searchText": "椰子知道 100%椰子水 330ml*12瓶 天选铺子 椰子知道 食品酒饮 饮料 果汁 330ml/瓶"
   }
 ]

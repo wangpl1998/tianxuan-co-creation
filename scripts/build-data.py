@@ -2,16 +2,19 @@ from __future__ import annotations
 
 import json
 import re
+import zipfile
+import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from pathlib import Path
 from urllib.parse import quote
-
-from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKBOOK = ROOT / "商品.xlsx"
 QR_DIR = ROOT / "mini_qrcode_export"
 OUTPUT = ROOT / "public" / "data" / "products.json"
+SHEET_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+# 店铺主营食品与酒饮，礼盒只上架这一类商品。
+KEEP_CATEGORY1 = "食品酒饮"
 
 
 def clean(value):
@@ -20,16 +23,70 @@ def clean(value):
     return str(value).strip()
 
 
+def clean_id(value):
+    """商品编号在小程序导出表里是浮点字符串（如 5248987.0），这里还原为整数编号。"""
+    text = clean(value)
+    if text.endswith(".0"):
+        text = text[:-2]
+    return text
+
+
 def number(value):
-    if value is None or value == "":
+    text = clean(value)
+    if text == "":
         return None
-    return float(value)
+    try:
+        return float(text)
+    except ValueError:
+        return None
 
 
 def display_number(value):
     if value is None:
         return None
     return int(value) if float(value).is_integer() else value
+
+
+def column_index(column):
+    index = 0
+    for char in column:
+        index = index * 26 + (ord(char) - ord("A") + 1)
+    return index
+
+
+def read_workbook_rows(workbook):
+    """直接解析 xlsx 内部 XML。
+
+    小程序后台导出的表格使用内联字符串，且 dimension 常被写成 A1，
+    用 openpyxl 的常规读取会漏掉数据行，所以这里自行解析工作表。
+    """
+    with zipfile.ZipFile(workbook) as archive:
+        shared_strings = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            for item in root.iter(SHEET_NS + "si"):
+                shared_strings.append("".join(node.text or "" for node in item.iter(SHEET_NS + "t")))
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+
+    rows = []
+    for row in sheet.iter(SHEET_NS + "row"):
+        values = {}
+        for cell in row.iter(SHEET_NS + "c"):
+            column = "".join(char for char in cell.get("r", "") if char.isalpha())
+            cell_type = cell.get("t")
+            if cell_type == "inlineStr":
+                node = cell.find(SHEET_NS + "is/" + SHEET_NS + "t")
+                value = node.text if node is not None else ""
+            elif cell_type == "s":
+                node = cell.find(SHEET_NS + "v")
+                index = int(node.text) if node is not None and node.text else -1
+                value = shared_strings[index] if 0 <= index < len(shared_strings) else ""
+            else:
+                node = cell.find(SHEET_NS + "v")
+                value = node.text if node is not None else ""
+            values[column_index(column)] = value
+        rows.append(values)
+    return rows
 
 
 def load_qr_files():
@@ -49,24 +106,27 @@ def load_qr_files():
 
 
 def main():
-    wb = load_workbook(WORKBOOK, read_only=True, data_only=True)
-    ws = wb.active
-    rows = ws.iter_rows(values_only=True)
-    headers = [clean(value) for value in next(rows)]
+    rows = read_workbook_rows(WORKBOOK)
+    if not rows:
+        raise SystemExit(f"商品表格为空：{WORKBOOK}")
+
+    header = {index: clean(value) for index, value in rows[0].items()}
     qr_by_product = load_qr_files()
     products = OrderedDict()
 
-    for values in rows:
-        if not any(value is not None for value in values):
+    for values in rows[1:]:
+        if not any(clean(value) for value in values.values()):
             continue
-        row = dict(zip(headers, values))
-        product_id = clean(row.get("商品Id"))
+        row = {header[index]: value for index, value in values.items() if header.get(index)}
+        if clean(row.get("一级分类")) != KEEP_CATEGORY1:
+            continue
+        product_id = clean_id(row.get("商品Id"))
         if not product_id:
             continue
 
         price = number(row.get("销售价"))
         spec_value = clean(row.get("商品规格值"))
-        sku_id = clean(row.get("商品SKUId"))
+        sku_id = clean_id(row.get("商品SKUId"))
         sku_code = clean(row.get("SKU编码"))
 
         if product_id not in products:
