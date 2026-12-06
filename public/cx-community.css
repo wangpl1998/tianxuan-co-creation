@@ -451,6 +451,11 @@ img {
   color: #b0607d;
 }
 
+.cx-chip.gold {
+  background: var(--gold-soft);
+  color: var(--gold-dark);
+}
+
 .cx-chip.plain {
   background: var(--cream-2);
   color: var(--brown-soft);
@@ -578,6 +583,17 @@ img {
   flex-shrink: 0;
 }
 
+.cx-product-placeholder {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f6eddd, #eee0c7);
+  font-size: 29px;
+}
+
 .cx-product-info {
   flex: 1;
   min-width: 0;
@@ -587,6 +603,10 @@ img {
   margin: 0 0 2px;
   font-size: 14px;
   line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .cx-product-info .cx-spec {

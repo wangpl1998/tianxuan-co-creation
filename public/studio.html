@@ -35,11 +35,10 @@
         <section class="cx-col-1">
           <div class="cx-panel">
             <h3 class="cx-panel-title"><span class="cx-step-no">1</span>挑选商品</h3>
-            <div class="cx-scene-opts" id="cxCategories">
-              <button class="cx-scene-opt active" data-cat="all" type="button">全部</button>
-              <button class="cx-scene-opt" data-cat="dessert" type="button">冷冻甜品</button>
-              <button class="cx-scene-opt" data-cat="wine" type="button">酒饮</button>
-            </div>
+            <p class="cx-muted" style="margin:0 0 10px">商品清单来自店铺商品库；价格待核实的商品暂不参与试算。部分商品暂未配置实拍图，显示分类图标；库存与配送请以店铺实时信息为准。</p>
+            <input class="cx-input" id="cxProductSearch" type="search" placeholder="搜索商品名称、品牌或规格" />
+            <div class="cx-scene-opts" id="cxCategories" style="margin-top:8px"></div>
+            <p class="cx-muted" id="cxProductCount" style="margin:8px 0 0"></p>
             <div id="cxProductList" style="margin-top:8px"></div>
           </div>
         </section>

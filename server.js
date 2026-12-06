@@ -866,57 +866,105 @@ function handleTableReset(res, roomId) {
 }
 
 // ---- 天选共创社（顾客参与的主题礼盒设计平台）-------------------------------
-// 第一版只精选 4 款商品：2 款冷冻甜品 + 2 款酒饮。
-const GIFT_PRODUCT_IDS = ["5034828", "5034829", "5034926", "5034836"];
+// 礼盒商品取自店铺商品库，配送分组按商品类型和冷链标记维护。
+const FROZEN_PRODUCT_IDS = new Set([
+  "5034828",
+  "5034829",
+  "5034905",
+  "5034830",
+  "5034908",
+  "5034912",
+  "5121011",
+  "5121012",
+  "5121013",
+  "5121014",
+  "5121016",
+  "5121017"
+]);
+// 商品表中这 5 款目前是 1000 元或 0.01 元的占位价，核实店铺售价前不参与礼盒试算。
+const UNVERIFIED_PRICE_PRODUCT_IDS = new Set(["5034831", "5121018", "5034833", "5034832", "5069067"]);
 const GIFT_IMAGES = {
   "5034828": "/images/puff.jpg",
   "5034829": "/images/crepe.jpg",
+  "5034906": "/images/pastry.jpg",
   "5034926": "/images/moscato.jpg",
   "5034836": "/images/wine.jpg"
 };
 const GIFT_EMOJI = {
   "5034828": "🍮",
   "5034829": "🍰",
+  "5034906": "🥮",
   "5034926": "🥂",
   "5034836": "🍷"
 };
-// 商品主题与履约分组：甜点为冷冻商品包裹，酒饮为酒饮包裹。
-const GIFT_THEME = {
-  "5034828": "dessert",
-  "5034829": "dessert",
-  "5034926": "wine",
-  "5034836": "wine"
-};
-const GIFT_FULFILLMENT = {
-  "5034828": "frozen",
-  "5034829": "frozen",
-  "5034926": "wine",
-  "5034836": "wine"
-};
+function giftTheme(item) {
+  const id = String(item.productId);
+  const category = String(item.category2 || "");
+  const name = String(item.name || "");
+  if (["5034828", "5034829", "5034905", "5034830", "5034906", "5034908", "5034909", "5034910", "5034911"].includes(id)) {
+    return "dessert";
+  }
+  if (category === "酒水") return "wine";
+  if (category === "休闲食品") return "snack";
+  if (category.includes("生鲜") || category.includes("冻品")) return "fresh";
+  if (/耳机|数码|电子/.test(category)) return "lifestyle";
+  if (/冰淇淋|泡芙|芝士酥|千层|月饼|曲奇|甜品|蛋糕/.test(name)) return "dessert";
+  return "other";
+}
 
-function giftProductList() {
-  return GIFT_PRODUCT_IDS.map((id) => {
-    const item = products.find((row) => String(row.productId) === id);
-    if (!item) return null;
+function giftFulfillment(item) {
+  const id = String(item.productId);
+  const category = String(item.category2 || "");
+  const name = String(item.name || "");
+  if (category === "酒水") return "wine";
+  if (FROZEN_PRODUCT_IDS.has(id) || /冷链|冷冻|冰淇淋|冻肉|冻品/.test(name)) return "frozen";
+  return "normal";
+}
+
+function giftEmoji(item) {
+  const id = String(item.productId);
+  if (GIFT_EMOJI[id]) return GIFT_EMOJI[id];
+  const category = String(item.category2 || "");
+  const name = String(item.name || "");
+  if (category === "酒水") return "🍷";
+  if (category === "水果&生鲜&水产&冻品") return "🥩";
+  if (category === "粮油食杂") return "🍜";
+  if (category === "时尚饰品") return "💎";
+  if (category === "耳机") return "🎧";
+  if (/坚果|瓜子/.test(name)) return "🥜";
+  if (/茶|咖啡/.test(name)) return "🍵";
+  if (/粽|礼篮|礼盒/.test(name)) return "🎁";
+  if (/冰淇淋|泡芙|芝士酥|千层|月饼|曲奇|甜品|蛋糕/.test(name)) return "🍰";
+  return "🍪";
+}
+
+const GIFT_PRODUCTS = products
+  .filter((item) => !UNVERIFIED_PRICE_PRODUCT_IDS.has(String(item.productId)))
+  .map((item) => {
     const specs = Array.isArray(item.specs) ? item.specs : [];
     const spec = specs.find((row) => typeof row.price === "number") || specs[0] || {};
+    const productId = String(item.productId);
     return {
-      productId: id,
+      productId,
       name: item.name,
       brand: item.brand || "天选铺子",
       price: typeof spec.price === "number" ? spec.price : Number(item.priceMin) || 0,
       specLabel: spec.value || "详见商品页",
-      image: GIFT_IMAGES[id] || "",
-      emoji: GIFT_EMOJI[id] || "🎁",
-      theme: GIFT_THEME[id] || "dessert",
-      fulfillment: GIFT_FULFILLMENT[id] || "normal",
+      category: item.category2 || "其他商品",
+      image: GIFT_IMAGES[productId] || "",
+      emoji: giftEmoji(item),
+      theme: giftTheme(item),
+      fulfillment: giftFulfillment(item),
       qrCodePath: item.qrCodePath || ""
     };
-  }).filter(Boolean);
+  });
+
+function giftProductList() {
+  return GIFT_PRODUCTS;
 }
 
 function resolveGiftProduct(productId) {
-  return giftProductList().find((item) => item.productId === String(productId)) || null;
+  return GIFT_PRODUCTS.find((item) => item.productId === String(productId)) || null;
 }
 
 const communityStore = createCommunityStore({

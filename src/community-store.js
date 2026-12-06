@@ -8,9 +8,10 @@ import path from "node:path";
 const DEFAULT_ACTIVITY = {
   title: "冬日心意礼盒共创季",
   theme: "挑选天选好物，为你在意的人设计一份冬日心意礼盒。",
-  deadline: "2026-01-15T23:59",
+  deadline: "2027-01-15T23:59",
   howTo: "登录后在「设计我的礼盒」里挑商品、选包装风格，生成文案后提交到共创广场。"
 };
+const LEGACY_DEFAULT_DEADLINE = "2026-01-15T23:59";
 
 export const STYLE_META = {
   cream: { key: "cream", label: "奶油金", image: "/images/pack-cream.jpg", accent: "#c8a35a" },
@@ -50,10 +51,17 @@ export function createCommunityStore({ dataDir, resolveProduct, nickname = (user
   let cache = null;
 
   function normalize(raw) {
+    const activity = raw?.activity && typeof raw.activity === "object" ? raw.activity : {};
     return {
       version: 1,
       updatedAt: raw?.updatedAt || null,
-      activity: { ...DEFAULT_ACTIVITY, ...(raw?.activity || {}) },
+      activity: {
+        ...DEFAULT_ACTIVITY,
+        ...activity,
+        deadline: activity.deadline === LEGACY_DEFAULT_DEADLINE
+          ? DEFAULT_ACTIVITY.deadline
+          : activity.deadline || DEFAULT_ACTIVITY.deadline
+      },
       works: Array.isArray(raw?.works) ? raw.works : [],
       supports: Array.isArray(raw?.supports) ? raw.supports : [],
       intents: Array.isArray(raw?.intents) ? raw.intents : [],

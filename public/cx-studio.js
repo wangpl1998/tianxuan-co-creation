@@ -29,6 +29,8 @@ const editWorkId = new URLSearchParams(location.search).get("work") || "";
 const els = {
   productList: document.querySelector("#cxProductList"),
   categories: document.querySelector("#cxCategories"),
+  search: document.querySelector("#cxProductSearch"),
+  productCount: document.querySelector("#cxProductCount"),
   scenes: document.querySelector("#cxScenes"),
   sceneCustom: document.querySelector("#cxSceneCustom"),
   styles: document.querySelector("#cxStyles"),
@@ -98,15 +100,42 @@ function draftItems() {
 
 // ---- 渲染 ------------------------------------------------------------------
 
+function renderCategories() {
+  const counts = new Map();
+  for (const product of state.products) {
+    const category = product.category || "其他商品";
+    counts.set(category, (counts.get(category) || 0) + 1);
+  }
+  const categories = [
+    `<button class="cx-scene-opt${state.category === "all" ? " active" : ""}" data-cat="all" type="button">全部商品（${state.products.length}）</button>`,
+    ...[...counts.entries()].map(
+      ([category, count]) => `
+        <button class="cx-scene-opt${state.category === category ? " active" : ""}" data-cat="${escapeHtml(category)}" type="button">
+          ${escapeHtml(category)}（${count}）
+        </button>`
+    )
+  ];
+  els.categories.innerHTML = categories.join("");
+}
+
 function renderProducts() {
-  const list = state.products.filter((item) => state.category === "all" || item.theme === state.category);
+  const query = els.search.value.trim().toLocaleLowerCase();
+  const list = state.products.filter((item) => {
+    const matchesCategory = state.category === "all" || item.category === state.category;
+    const searchable = `${item.name} ${item.brand} ${item.specLabel} ${item.category}`.toLocaleLowerCase();
+    return matchesCategory && (!query || searchable.includes(query));
+  });
+  els.productCount.textContent = `当前显示 ${list.length} 款，共 ${state.products.length} 款商品`;
   if (!list.length) {
-    els.productList.innerHTML = `<div class="cx-empty" style="padding:24px 12px">该分类暂无商品</div>`;
+    els.productList.innerHTML = `<div class="cx-empty" style="padding:24px 12px">没有找到商品，试试其他分类或关键词。</div>`;
     return;
   }
   els.productList.innerHTML = list
     .map((product) => {
       const qty = state.items.get(product.productId) || 0;
+      const visual = product.image
+        ? `<img src="${escapeHtml(product.image)}" alt="" />`
+        : `<div class="cx-product-placeholder" aria-hidden="true">${escapeHtml(product.emoji || "🎁")}</div>`;
       const action = qty
         ? `<div class="cx-qty" data-id="${product.productId}">
              <button data-act="dec" type="button">−</button><span>${qty}</span><button data-act="inc" type="button">+</button>
@@ -114,10 +143,10 @@ function renderProducts() {
         : `<button class="cx-btn small" data-act="add" data-id="${product.productId}" type="button">加入礼盒</button>`;
       return `
         <div class="cx-product">
-          <img src="${escapeHtml(product.image)}" alt="" />
+          ${visual}
           <div class="cx-product-info">
-            <h4>${product.emoji} ${escapeHtml(shortName(product))}</h4>
-            <div class="cx-spec">${escapeHtml(product.specLabel)}</div>
+            <h4>${escapeHtml(product.name)}</h4>
+            <div class="cx-spec">${escapeHtml(product.brand)} · ${escapeHtml(product.specLabel)}</div>
             <div class="cx-price">${money(product.price)}</div>
             <div class="cx-product-actions">${action}</div>
           </div>
@@ -190,6 +219,7 @@ function renderSteps() {
 }
 
 function renderAll() {
+  renderCategories();
   renderProducts();
   renderStyles();
   renderPreview();
@@ -230,13 +260,12 @@ async function saveDraft(manual) {
 // ---- 交互 ------------------------------------------------------------------
 
 els.categories.addEventListener("click", (event) => {
-  const button = event.target.closest(".cx-scene-opt");
+  const button = event.target.closest("[data-cat]");
   if (!button) return;
-  els.categories.querySelectorAll(".cx-scene-opt").forEach((item) => item.classList.remove("active"));
-  button.classList.add("active");
-  state.category = button.dataset.cat;
-  renderProducts();
+  state.category = button.dataset.cat || "all";
+  renderAll();
 });
+els.search.addEventListener("input", renderProducts);
 
 els.productList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-act]");

@@ -88,12 +88,17 @@ export function shortName(item) {
 export function themeLabel(theme) {
   if (theme === "dessert") return "甜品主题";
   if (theme === "wine") return "酒饮主题";
+  if (theme === "snack") return "休闲食品主题";
+  if (theme === "fresh") return "生鲜主题";
+  if (theme === "lifestyle") return "生活好物主题";
+  if (theme === "other") return "好物主题";
   return "混合主题";
 }
 
 export function themeChipClass(theme) {
   if (theme === "dessert") return "cx-chip pink";
   if (theme === "wine") return "cx-chip green";
+  if (theme === "snack") return "cx-chip gold";
   return "cx-chip";
 }
 
