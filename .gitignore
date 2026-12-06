@@ -7,6 +7,6 @@ CLAUDE.md
 local-server.log
 local-server.error.log
 # 本地用户数据与密钥（含账号信息，切勿提交到 GitHub）
-data/
+/data/
 logs/
 .wrangler/
