@@ -23,3 +23,6 @@ services:
         sync: false
       - key: OPENAI_API_KEY
         sync: false
+      # 数据库连接串（Neon 免费 Postgres）。在 Render 控制台手工填入，不要提交到 Git。
+      - key: DATABASE_URL
+        sync: false

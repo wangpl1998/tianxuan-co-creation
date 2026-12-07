@@ -183,6 +183,15 @@ function buildLoginModal() {
           <label class="cx-label">确认密码</label>
           <input class="cx-input" id="cxRegConfirm" type="password" autocomplete="new-password" />
         </div>
+        <div class="cx-field">
+          <label class="cx-label">手机号（选填）</label>
+          <input class="cx-input" id="cxRegPhone" inputmode="numeric" autocomplete="tel" placeholder="店主联系你时使用，可留空" />
+        </div>
+        <div class="cx-field">
+          <label class="cx-label">微信号（选填）</label>
+          <input class="cx-input" id="cxRegWechat" placeholder="方便加群或对接，可留空" />
+        </div>
+        <p class="cx-muted" style="margin:0 0 10px">手机号与微信号仅用于天选铺子联系你处理礼盒与订单，不会对外公开；不填也能正常参与共创。</p>
         <div class="cx-form-error" id="cxRegError"></div>
         <button class="cx-btn primary block" id="cxRegSubmit" type="submit">注册并登录</button>
       </form>
@@ -244,6 +253,8 @@ function buildLoginModal() {
     const username = modal.querySelector("#cxRegUser").value.trim();
     const password = modal.querySelector("#cxRegPass").value;
     const confirm = modal.querySelector("#cxRegConfirm").value;
+    const phone = modal.querySelector("#cxRegPhone").value.trim();
+    const wechat = modal.querySelector("#cxRegWechat").value.trim();
     if (!username || !password) {
       errorEl.textContent = "请填写账号和密码。";
       return;
@@ -256,7 +267,7 @@ function buildLoginModal() {
     const btn = modal.querySelector("#cxRegSubmit");
     btn.disabled = true;
     try {
-      await api.post("/api/register", { username, password });
+      await api.post("/api/register", { username, password, phone, wechat });
       close(username);
       mountNav(document.body.dataset.page || "");
       toast(`注册成功，欢迎 ${username}`);

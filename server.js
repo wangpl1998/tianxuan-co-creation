@@ -14,6 +14,7 @@ import { createRateLimiter } from "./src/rate-limiter.js";
 import { normalizeClientLogEvent } from "./src/log-events.js";
 import { hashPassword, verifyPassword } from "./src/password.js";
 import { createCommunityStore, STYLE_META } from "./src/community-store.js";
+import { createAppStorage } from "./src/app-storage.js";
 import { generateGiftBoxCopy, analyzeWorkFeedback } from "./src/giftbox-core.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,8 +29,9 @@ const LOG_DIR = path.join(__dirname, "logs");
 const CHAT_LOG_PATH = path.join(LOG_DIR, "chat-conversations.jsonl");
 const FEEDBACK_LOG_PATH = path.join(LOG_DIR, "chat-events.jsonl");
 const DATA_DIR = path.join(__dirname, "data");
-const USERS_PATH = path.join(DATA_DIR, "users.json");
 const SECRET_PATH = path.join(DATA_DIR, "auth-secret.txt");
+// 用户与共创数据统一走存储层；线上配置 DATABASE_URL 后即写入 Postgres。
+const storage = createAppStorage({ dataDir: DATA_DIR });
 const products = JSON.parse(await readFile(PRODUCTS_PATH, "utf8"));
 const productQrPaths = new Map();
 for (const directory of ["mini_qrcode_export", "mini_qrcode_export_download"]) {
@@ -228,19 +230,14 @@ let authSecretCache = null;
 
 async function loadUsers() {
   if (usersCache) return usersCache;
-  try {
-    const parsed = JSON.parse(await readFile(USERS_PATH, "utf8"));
-    usersCache = Array.isArray(parsed?.users) ? parsed.users : [];
-  } catch {
-    usersCache = [];
-  }
+  const parsed = await storage.read("users");
+  usersCache = Array.isArray(parsed?.users) ? parsed.users : [];
   return usersCache;
 }
 
 async function persistUsers() {
-  await mkdir(DATA_DIR, { recursive: true });
   const payload = { version: 1, updatedAt: new Date().toISOString(), users: usersCache || [] };
-  await writeFile(USERS_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  await storage.write("users", payload);
 }
 
 function normalizeUsername(value) {
@@ -265,9 +262,22 @@ function validatePassword(value) {
   return "";
 }
 
+function normalizeContact(value) {
+  return String(value || "").trim().slice(0, 40);
+}
+
+/** 手机号与微信号都是选填，填了才校验格式，避免联系人列表混入明显无效数据。 */
+function validateContact(phone, wechat) {
+  if (phone && !/^1[3-9]\d{9}$/.test(phone)) return "手机号格式看起来不对，请检查后重试。";
+  if (wechat && !/^[\w.@-]{2,30}$/.test(wechat)) return "微信号只能包含字母、数字、下划线、点或横线。";
+  return "";
+}
+
 function publicUser(user) {
   return {
     username: user.username,
+    phone: user.phone || "",
+    wechat: user.wechat || "",
     createdAt: user.createdAt || null,
     lastLoginAt: user.lastLoginAt || null,
     loginCount: user.loginCount || 0
@@ -280,13 +290,15 @@ async function findUserByUsername(username) {
   return list.find((item) => usernameKey(item.username) === key) || null;
 }
 
-async function createUser({ username, password }) {
+async function createUser({ username, password, phone = "", wechat = "" }) {
   const list = await loadUsers();
   const name = normalizeUsername(username);
   const now = new Date().toISOString();
   const user = {
     username: name,
     passwordHash: await hashPassword(password),
+    phone: normalizeContact(phone),
+    wechat: normalizeContact(wechat),
     createdAt: now,
     lastLoginAt: now,
     loginCount: 1
@@ -547,7 +559,7 @@ async function issueSession(req, res, username) {
 async function handleRegister(req, res) {
   if (rateLimited(req, res, registerLimiter)) return;
 
-  const { username, password } = await readBody(req).catch(() => ({}));
+  const { username, password, phone, wechat } = await readBody(req).catch(() => ({}));
   const usernameError = validateUsername(username);
   if (usernameError) {
     sendJson(res, 400, { error: usernameError });
@@ -558,12 +570,17 @@ async function handleRegister(req, res) {
     sendJson(res, 400, { error: passwordError });
     return;
   }
+  const contactError = validateContact(normalizeContact(phone), normalizeContact(wechat));
+  if (contactError) {
+    sendJson(res, 400, { error: contactError });
+    return;
+  }
   if (await findUserByUsername(username)) {
     sendJson(res, 409, { error: "该账号已被注册，请直接登录。" });
     return;
   }
 
-  const user = await createUser({ username, password });
+  const user = await createUser({ username, password, phone, wechat });
   await issueSession(req, res, user.username);
 }
 
@@ -981,7 +998,7 @@ function resolveGiftProduct(productId) {
 }
 
 const communityStore = createCommunityStore({
-  dataDir: DATA_DIR,
+  storage,
   resolveProduct: resolveGiftProduct,
   nickname: (user) => user
 });

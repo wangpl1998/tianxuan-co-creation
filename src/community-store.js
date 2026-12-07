@@ -1,6 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
 import crypto from "node:crypto";
-import path from "node:path";
 
 // 《天选共创社》数据层：活动、作品（含版本快照）、支持、购买意向、评论、草稿。
 // 作品的价格与商品清单随版本一起保存，才能回看用户当时支持的是哪一份方案。
@@ -46,8 +44,8 @@ function styleMetaOf(key) {
   return STYLE_META[key] || STYLE_META[DEFAULT_STYLE];
 }
 
-export function createCommunityStore({ dataDir, resolveProduct, nickname = (user) => user }) {
-  const filePath = path.join(dataDir, "community.json");
+export function createCommunityStore({ storage, resolveProduct, nickname = (user) => user }) {
+  const DOC_NAME = "community";
   let cache = null;
 
   function normalize(raw) {
@@ -72,19 +70,14 @@ export function createCommunityStore({ dataDir, resolveProduct, nickname = (user
 
   async function load() {
     if (cache) return cache;
-    try {
-      cache = normalize(JSON.parse(await readFile(filePath, "utf8")));
-    } catch {
-      cache = normalize({});
-    }
+    cache = normalize(await storage.read(DOC_NAME));
     return cache;
   }
 
   async function persist() {
     const data = await load();
     data.updatedAt = nowIso();
-    await mkdir(dataDir, { recursive: true });
-    await writeFile(filePath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+    await storage.write(DOC_NAME, data);
   }
 
   function findWork(data, workId) {

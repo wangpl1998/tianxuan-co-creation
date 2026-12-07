@@ -93,6 +93,8 @@ function renderUsers(users) {
     const row = document.createElement("tr");
     row.innerHTML = `
       <td><strong>${escapeHtml(user.username)}</strong></td>
+      <td class="muted">${user.phone ? escapeHtml(user.phone) : "—"}</td>
+      <td class="muted">${user.wechat ? escapeHtml(user.wechat) : "—"}</td>
       <td class="muted">${escapeHtml(timeText(user.createdAt))}</td>
       <td class="muted">${escapeHtml(timeText(user.lastLoginAt))}</td>
       <td class="muted">${escapeHtml(user.loginCount ?? 0)}</td>

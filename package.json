@@ -9,5 +9,8 @@
     "build": "npm run prepare:public",
     "start": "node server.js",
     "simulate": "node scripts/simulate-agents.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
   }
 }

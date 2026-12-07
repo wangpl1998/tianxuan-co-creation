@@ -13,7 +13,18 @@ npm start              # Starts Node.js dev server on http://localhost:4173
 - `npm start` runs `server.js` as ESM (`"type": "module"` in package.json). No bundler, no framework.
 - Cloudflare Pages local preview: `npx wrangler pages dev public`
 
-There are **no tests**, no lint, no TypeScript, no build toolchain, and zero npm dependencies.
+There are **no tests**, no lint, no TypeScript, no build toolchain. The only npm dependency is `pg` (Postgres driver).
+
+## 数据存储
+
+用户与共创数据统一经过 `src/app-storage.js`：
+
+- 配置了 `DATABASE_URL` 时写入 Postgres（单表 `app_state(name, doc jsonb)`，每个文档整存整取）。
+- 未配置时退回本地 `data/*.json` 文件，本地开发无需数据库。
+
+线上 Render 必须配置 `DATABASE_URL`，否则重新部署会清空 `data/` 目录、丢失注册用户与作品。连接串只放在 Render 的 Environment 里，不要提交到仓库。
+
+注册用户字段：`username`、`passwordHash`、`phone`（选填）、`wechat`（选填）、`createdAt`、`lastLoginAt`、`loginCount`。
 
 ## Architecture
 
