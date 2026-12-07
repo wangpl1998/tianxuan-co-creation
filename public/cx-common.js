@@ -4,7 +4,8 @@
 const PAGE_LABELS = [
   { key: "square", href: "community.html", label: "共创广场" },
   { key: "studio", href: "studio.html", label: "设计我的礼盒" },
-  { key: "mine", href: "mine.html", label: "我的作品" }
+  { key: "mine", href: "mine.html", label: "我的作品" },
+  { key: "assistant", href: "index.html", label: "导购助手" }
 ];
 
 async function request(url, options = {}) {
@@ -360,6 +361,7 @@ export async function mountNav(activePage) {
             `<a class="cx-nav-link${item.key === activePage ? " active" : ""}" href="${item.href}">${item.label}</a>`
         ).join("")}
         <a class="cx-nav-link${activePage === "owner" ? " active" : ""}" id="cxOwnerLink" href="owner.html">店主入口</a>
+        <a class="cx-nav-link" href="admin.html">数据后台</a>
       </div>
       <div class="cx-nav-user" id="cxNavUser"></div>
     </div>`;
