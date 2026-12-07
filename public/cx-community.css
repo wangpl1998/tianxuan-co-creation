@@ -522,7 +522,7 @@ img {
 /* ---- 工作台 ------------------------------------------------------------ */
 .cx-studio {
   display: grid;
-  grid-template-columns: 25% 45% 30%;
+  grid-template-columns: 1fr 1.75fr 1.15fr;
   gap: 18px;
   align-items: start;
   padding: 22px 0 130px;
@@ -1314,12 +1314,23 @@ img {
   display: none;
 }
 
+/* 商品卡片按列自动铺开，宽屏一行两件，窄屏一件 */
+.cx-box-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 12px;
+}
+
+.cx-box-items .cx-group-title {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+}
+
 .cx-box-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-top: 12px;
 }
 
 .cx-box-card-main {
@@ -1367,6 +1378,11 @@ img {
 
   .cx-body {
     background: #fff;
+  }
+
+  .cx-box-items {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 
   .cx-box-card {
@@ -1565,6 +1581,33 @@ img {
   text-align: center;
 }
 
+/* ---- 工作台手机分步切换 ------------------------------------------------- */
+/* 基础规则必须写在媒体查询之前，否则会覆盖掉手机端的 display:flex。 */
+.cx-mobile-steps {
+  display: none;
+  gap: 8px;
+  padding: 14px 0 0;
+}
+
+.cx-mobile-step {
+  flex: 1;
+  padding: 11px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--brown-soft);
+  cursor: pointer;
+}
+
+.cx-mobile-step.active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-dark);
+  font-weight: 600;
+}
+
 /* ---- 响应式 ------------------------------------------------------------ */
 @media (max-width: 980px) {
   .cx-hero {
@@ -1597,12 +1640,35 @@ img {
   .cx-wrap {
     padding: 0 14px;
   }
+
+  /* 导航改为两行：品牌 + 账号在第一行，页面链接整行可横向滑动 */
+  .cx-nav-inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 0;
+  }
+  .cx-brand {
+    font-size: 17px;
+  }
+  .cx-nav-user {
+    margin-left: auto;
+  }
   .cx-nav-links {
-    gap: 2px;
+    order: 9;
+    flex: 1 0 100%;
+    margin-left: 0;
+    gap: 4px;
+    padding-bottom: 2px;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cx-nav-links::-webkit-scrollbar {
+    display: none;
   }
   .cx-nav-link {
-    padding: 7px 10px;
+    flex: none;
+    padding: 7px 12px;
     font-size: 13px;
     white-space: nowrap;
   }
@@ -1624,14 +1690,28 @@ img {
   .cx-grid {
     grid-template-columns: 1fr;
   }
+
+  /* 底部结算栏在窄屏允许换行，按钮靠右 */
   .cx-fixedbar-inner {
-    gap: 12px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 10px 0;
+  }
+  .cx-fixedbar-stat {
+    font-size: 12px;
+  }
+  .cx-fixedbar-stat strong {
+    font-size: 17px;
+  }
+  .cx-fixedbar-inner .cx-btn {
+    margin-left: auto;
   }
   .cx-fixedbar-note {
     display: none;
   }
   .cx-assistant {
-    bottom: 76px;
+    bottom: 84px;
     right: 14px;
   }
   .cx-assistant-panel {
@@ -1649,26 +1729,38 @@ img {
   .cx-mobile-steps {
     display: flex;
   }
-}
-.cx-mobile-steps {
-  display: none;
-  gap: 8px;
-  padding: 14px 0 0;
-}
-.cx-mobile-step {
-  flex: 1;
-  padding: 9px 6px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--white);
-  font-size: 13px;
-  font-family: inherit;
-  color: var(--brown-soft);
-  cursor: pointer;
-}
-.cx-mobile-step.active {
-  border-color: var(--gold);
-  background: var(--gold-soft);
-  color: var(--gold-dark);
-  font-weight: 600;
+
+  /* 购买清单：窄屏上下排版，二维码放大方便扫 */
+  .cx-buy-head {
+    flex-wrap: wrap;
+  }
+  .cx-box-items {
+    grid-template-columns: 1fr;
+  }
+  .cx-box-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .cx-box-card-qr {
+    width: 100%;
+  }
+  .cx-box-card-qr img {
+    width: 168px;
+    height: 168px;
+  }
+  .cx-box-card-qr .cx-buy-empty {
+    width: 100%;
+  }
+  .cx-buy-qr img {
+    width: min(74vw, 220px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .cx-modal-card {
+    padding: 20px;
+  }
+  .cx-product-list {
+    max-height: 60vh;
+  }
 }

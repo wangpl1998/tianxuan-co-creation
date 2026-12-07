@@ -375,6 +375,7 @@ els.mobileSteps.addEventListener("click", (event) => {
   els.mobileSteps.querySelectorAll(".cx-mobile-step").forEach((item) => item.classList.remove("active"));
   button.classList.add("active");
   els.studio.dataset.mobileStep = button.dataset.step;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 // ---- 生成设计 --------------------------------------------------------------
