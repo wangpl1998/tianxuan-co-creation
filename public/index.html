@@ -3,71 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>天选铺子智能推荐</title>
+    <title>导购助手 · 天选共创社</title>
+    <link rel="stylesheet" href="/cx-community.css" />
     <link rel="stylesheet" href="/styles.css?v=20261205-auth" />
   </head>
-  <body>
-    <div id="loginOverlay" class="login-overlay">
-      <div class="login-card">
-        <div class="login-brand">
-          <div class="agent-mark" aria-hidden="true">
-            <span>🛍️</span>
-          </div>
-        </div>
-        <h1>天选铺子</h1>
-        <p class="login-desc" id="authDesc">登录后使用智能推荐助手</p>
+  <body class="cx-body" data-page="assistant">
+    <nav id="cxNav"></nav>
 
-        <div class="auth-tabs" role="tablist" aria-label="账号操作">
-          <button type="button" class="auth-tab active" data-tab="login" role="tab" aria-selected="true">
-            🔑 登录
-          </button>
-          <button type="button" class="auth-tab" data-tab="register" role="tab" aria-selected="false">
-            ✨ 注册
-          </button>
-        </div>
-
-        <p class="privacy-note">
-          📌 数据隐私声明：您的聊天可能会被记录；聊天数据仅用于课程学习、服务优化等类似用途。
-        </p>
-
-        <form id="loginForm" class="login-form" data-panel="login">
-          <label class="login-field">
-            <span>👤 账号</span>
-            <input type="text" id="loginUsername" autocomplete="username" placeholder="输入账号" />
-          </label>
-          <label class="login-field">
-            <span>🔒 密码</span>
-            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="输入密码" />
-          </label>
-          <p id="loginError" class="login-error"></p>
-          <button type="submit" class="login-submit">🚀 登 录</button>
-        </form>
-
-        <form id="registerForm" class="login-form" data-panel="register" hidden>
-          <label class="login-field">
-            <span>👤 账号</span>
-            <input
-              type="text"
-              id="registerUsername"
-              autocomplete="username"
-              placeholder="2-20 位，支持中文 / 字母 / 数字"
-            />
-          </label>
-          <label class="login-field">
-            <span>🔒 密码</span>
-            <input type="password" id="registerPassword" autocomplete="new-password" placeholder="至少 6 位" />
-          </label>
-          <label class="login-field">
-            <span>🔁 确认密码</span>
-            <input type="password" id="registerConfirm" autocomplete="new-password" placeholder="再次输入密码" />
-          </label>
-          <p id="registerError" class="login-error"></p>
-          <button type="submit" class="login-submit">🎉 注 册</button>
-        </form>
-      </div>
-    </div>
-
-    <main class="app-shell" id="appShell">
+    <main class="cx-wrap" style="padding-top: 16px">
+    <div class="app-shell" id="appShell">
       <section class="chat-panel" aria-label="店铺智能推荐对话框">
         <header class="chat-header">
           <div class="agent-mark" aria-hidden="true">
@@ -127,6 +71,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="3" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="14" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.35"/></svg>
         <span>🎁 推荐</span>
       </button>
+    </div>
     </main>
 
     <div id="adminModal" class="admin-modal hidden" aria-hidden="true">
@@ -146,6 +91,7 @@
       </form>
     </div>
 
+    <script type="module" src="/cx-common.js"></script>
     <script type="module" src="/app.js?v=20261205-auth"></script>
   </body>
 </html>

@@ -1,40 +1,30 @@
-// ---- Auth ----------------------------------------------------------------
-const loginOverlay = document.querySelector("#loginOverlay");
-const loginForm = document.querySelector("#loginForm");
-const loginUsername = document.querySelector("#loginUsername");
-const loginPassword = document.querySelector("#loginPassword");
-const loginError = document.querySelector("#loginError");
-const loginSubmit = loginForm.querySelector(".login-submit");
-const registerForm = document.querySelector("#registerForm");
-const registerUsername = document.querySelector("#registerUsername");
-const registerPassword = document.querySelector("#registerPassword");
-const registerConfirm = document.querySelector("#registerConfirm");
-const registerError = document.querySelector("#registerError");
-const registerSubmit = registerForm.querySelector(".login-submit");
-const authTabs = [...document.querySelectorAll(".auth-tab")];
-const authDesc = document.querySelector("#authDesc");
+// ---- Auth（使用共创社统一登录）------------------------------------------------
+import { currentUser, openLogin, mountNav } from "./cx-common.js";
+
 const userBadge = document.querySelector("#userBadge");
 const appShell = document.querySelector("#appShell");
 
 let isAuthenticated = false;
 
 async function checkAuth() {
-  try {
-    const res = await fetch("/api/check");
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.authenticated ? String(data.username || "") : null;
-  } catch {
-    return null;
-  }
+  return await currentUser();
 }
 
-function showLogin() {
+async function showLogin() {
   isAuthenticated = false;
   appShell.style.display = "none";
   recPanel.classList.remove("open");
   recBackdrop.classList.remove("open");
-  loginOverlay.classList.remove("hidden");
+  try {
+    await openLogin();
+    const user = await currentUser();
+    if (user) {
+      hideLogin(user);
+      boot();
+    }
+  } catch {
+    // 用户关闭了登录弹窗
+  }
 }
 
 function hideLogin(username = "") {
@@ -43,111 +33,8 @@ function hideLogin(username = "") {
     userBadge.textContent = username ? `👋 ${username}` : "";
     userBadge.hidden = !username;
   }
-  loginOverlay.classList.add("hidden");
   appShell.style.display = "";
 }
-
-function switchAuthTab(tab) {
-  authTabs.forEach((button) => {
-    const active = button.dataset.tab === tab;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
-  });
-  loginForm.hidden = tab !== "login";
-  registerForm.hidden = tab !== "register";
-  authDesc.textContent = tab === "register" ? "创建一个账号，开启智能推荐" : "登录后使用智能推荐助手";
-  (tab === "register" ? registerUsername : loginUsername).focus();
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-
-  const username = loginUsername.value.trim();
-  const password = loginPassword.value;
-
-  if (!username || !password) {
-    loginError.textContent = "请输入账号和密码。";
-    return;
-  }
-
-  loginError.textContent = "";
-  loginSubmit.disabled = true;
-
-  try {
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ username, password })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      loginError.textContent = data.error || "登录失败，请重试。";
-      return;
-    }
-
-    const user = await checkAuth();
-    if (user !== null) {
-      hideLogin(user || username);
-      boot();
-    } else {
-      loginError.textContent = "登录验证失败，请重试。";
-    }
-  } catch {
-    loginError.textContent = "网络错误，请检查连接后重试。";
-  } finally {
-    loginSubmit.disabled = false;
-  }
-}
-
-async function handleRegister(e) {
-  e.preventDefault();
-
-  const username = registerUsername.value.trim();
-  const password = registerPassword.value;
-  const confirm = registerConfirm.value;
-
-  if (!username || !password || !confirm) {
-    registerError.textContent = "请填写完整的账号和密码。";
-    return;
-  }
-  if (password !== confirm) {
-    registerError.textContent = "两次输入的密码不一致。";
-    return;
-  }
-
-  registerError.textContent = "";
-  registerSubmit.disabled = true;
-
-  try {
-    const res = await fetch("/api/register", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ username, password })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      registerError.textContent = data.error || "注册失败，请重试。";
-      return;
-    }
-
-    hideLogin(data.username || username);
-    boot();
-  } catch {
-    registerError.textContent = "网络错误，请稍后再试。";
-  } finally {
-    registerSubmit.disabled = false;
-  }
-}
-
-loginForm.addEventListener("submit", handleLogin);
-registerForm.addEventListener("submit", handleRegister);
-authTabs.forEach((button) => {
-  button.addEventListener("click", () => switchAuthTab(button.dataset.tab));
-});
 
 // ---- App -----------------------------------------------------------------
 const messagesEl = document.querySelector("#messages");
@@ -877,11 +764,14 @@ adminLoginForm.addEventListener("submit", handleAdminLogin);
 
 // ---- Init ----------------------------------------------------------------
 async function init() {
+  await mountNav("assistant");
   appShell.style.display = "none";
   const user = await checkAuth();
-  if (user !== null) {
+  if (user) {
     hideLogin(user);
     boot();
+  } else {
+    await showLogin();
   }
 }
 
