@@ -374,6 +374,9 @@ export async function mountNav(activePage) {
     if (owner) {
       // 已登录店主：弹出快捷菜单选择工作台或数据后台
       showAdminMenu(adminBtn);
+    } else if (user) {
+      // 已登录普通用户：提示无管理员权限
+      toast("您没有管理员权限，仅店主可登录店主工作台。");
     } else {
       // 未登录：跳转到店主工作台（会自动弹出店主登录）
       window.location.href = "owner.html";
