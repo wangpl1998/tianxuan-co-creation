@@ -130,6 +130,61 @@ img {
   font-size: 13px;
 }
 
+.cx-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 右上角管理员入口小按钮（齿轮图标） */
+.cx-admin-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  padding: 0;
+  color: var(--brown-soft);
+}
+
+.cx-admin-btn:hover {
+  border-color: var(--gold);
+  color: var(--brown);
+  transform: rotate(30deg);
+}
+
+/* 管理员快捷菜单 */
+.cx-admin-menu {
+  position: absolute;
+  z-index: 9999;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 6px;
+  min-width: 140px;
+}
+
+.cx-admin-menu a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: var(--brown);
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.15s ease;
+}
+
+.cx-admin-menu a:hover {
+  background: var(--gold-soft);
+}
+
 /* ---- 按钮 -------------------------------------------------------------- */
 .cx-btn {
   display: inline-flex;

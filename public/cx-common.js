@@ -360,14 +360,25 @@ export async function mountNav(activePage) {
           (item) =>
             `<a class="cx-nav-link${item.key === activePage ? " active" : ""}" href="${item.href}">${item.label}</a>`
         ).join("")}
-        <a class="cx-nav-link${activePage === "owner" ? " active" : ""}" id="cxOwnerLink" href="owner.html">店主入口</a>
-        <a class="cx-nav-link" href="admin.html">数据后台</a>
       </div>
-      <div class="cx-nav-user" id="cxNavUser"></div>
+      <div class="cx-nav-right">
+        <button class="cx-admin-btn" id="cxAdminBtn" type="button" title="管理员入口" aria-label="管理员入口">⚙️</button>
+        <div class="cx-nav-user" id="cxNavUser"></div>
+      </div>
     </div>`;
 
   const [user, owner] = await Promise.all([currentUser(), currentOwner()]);
-  nav.querySelector("#cxOwnerLink").textContent = owner ? "店主工作台" : "店主入口";
+
+  const adminBtn = nav.querySelector("#cxAdminBtn");
+  adminBtn.addEventListener("click", async () => {
+    if (owner) {
+      // 已登录店主：弹出快捷菜单选择工作台或数据后台
+      showAdminMenu(adminBtn);
+    } else {
+      // 未登录：跳转到店主工作台（会自动弹出店主登录）
+      window.location.href = "owner.html";
+    }
+  });
 
   const userBox = nav.querySelector("#cxNavUser");
   if (user) {
@@ -377,6 +388,30 @@ export async function mountNav(activePage) {
     userBox.innerHTML = `<button class="cx-btn primary small" id="cxLoginBtn" type="button">登录 / 注册</button>`;
     userBox.querySelector("#cxLoginBtn").addEventListener("click", () => openLogin().then(() => mountNav(activePage)));
   }
+}
+
+/** 已登录店主时，点击齿轮图标弹出快捷菜单。 */
+function showAdminMenu(anchor) {
+  const existing = document.querySelector("#cxAdminMenu");
+  if (existing) { existing.remove(); return; }
+  const menu = document.createElement("div");
+  menu.id = "cxAdminMenu";
+  menu.className = "cx-admin-menu";
+  menu.innerHTML = `
+    <a href="owner.html">店主工作台</a>
+    <a href="admin.html">数据后台</a>`;
+  document.body.appendChild(menu);
+  const rect = anchor.getBoundingClientRect();
+  menu.style.top = `${rect.bottom + window.scrollY + 6}px`;
+  menu.style.right = `${window.innerWidth - rect.right}px`;
+  setTimeout(() => {
+    document.addEventListener("click", function close(e) {
+      if (!menu.contains(e.target) && e.target !== anchor) {
+        menu.remove();
+        document.removeEventListener("click", close);
+      }
+    });
+  }, 0);
 }
 
 /** 商品清单按履约分组，冷冻甜品与酒饮分开呈现。 */
