@@ -10,7 +10,8 @@ import {
   money,
   styleMeta,
   groupByFulfillment,
-  summarizeItems
+  summarizeItems,
+  openBuyQr
 } from "./cx-common.js";
 
 const BOX_POSITIONS = [
@@ -39,6 +40,8 @@ const els = {
   title: document.querySelector("#cxTitle"),
   delivery: document.querySelector("#cxDelivery"),
   boxHint: document.querySelector("#cxBoxHint"),
+  buyList: document.querySelector("#cxBuyList"),
+  buyAll: document.querySelector("#cxBuyAll"),
   note: document.querySelector("#cxNote"),
   generate: document.querySelector("#cxGenerate"),
   progress: document.querySelector("#cxProgress"),
@@ -134,9 +137,7 @@ function renderProducts() {
       const visual = product.image
         ? `<img src="${escapeHtml(product.image)}" alt="" />`
         : `<div class="cx-product-placeholder" aria-hidden="true">${escapeHtml(product.emoji || "🎁")}</div>`;
-      const qrLink = product.qrCodePath
-        ? `<a class="cx-product-qr" href="${escapeHtml(product.qrCodePath)}" target="_blank" rel="noopener">查看小程序码 ↗</a>`
-        : "";
+      const qrLink = `<button class="cx-buy-mini" data-act="buy" data-id="${product.productId}" type="button">📱 扫码购买</button>`;
       const action = qty
         ? `<div class="cx-qty" data-id="${product.productId}">
              <button data-act="dec" type="button">−</button><span>${qty}</span><button data-act="inc" type="button">+</button>
@@ -204,6 +205,31 @@ function renderBar() {
   els.total.textContent = money(stats.total);
 }
 
+function findProduct(productId) {
+  return state.products.find((item) => item.productId === String(productId)) || null;
+}
+
+// 购买清单：礼盒里每一件商品都能单独扫码下单。
+function renderBuyList() {
+  const items = fullItems();
+  if (!items.length) {
+    els.buyList.innerHTML = `<p class="cx-muted" style="margin:0">加入商品后，这里会列出每一件的扫码购买入口。</p>`;
+    return;
+  }
+  els.buyList.innerHTML = items
+    .map(
+      (item) => `
+      <div class="cx-buy-row">
+        <div class="cx-buy-row-main">
+          <strong>${escapeHtml(item.emoji || "🎁")} ${escapeHtml(shortName(item))}</strong>
+          <span class="cx-muted">${escapeHtml(item.specLabel)} ×${item.qty} · ${money(item.price * item.qty)}</span>
+        </div>
+        <button class="cx-buy-mini" data-act="buy" data-id="${item.productId}" type="button">📱 扫码购买</button>
+      </div>`
+    )
+    .join("");
+}
+
 function renderSteps() {
   const items = fullItems();
   const setStep = (el, done) => {
@@ -226,6 +252,7 @@ function renderAll() {
   renderStyles();
   renderPreview();
   renderBar();
+  renderBuyList();
   renderSteps();
 }
 
@@ -268,6 +295,12 @@ els.categories.addEventListener("change", () => {
 els.search.addEventListener("input", renderProducts);
 
 els.productList.addEventListener("click", (event) => {
+  const buyButton = event.target.closest('button[data-act="buy"]');
+  if (buyButton) {
+    const product = findProduct(buyButton.dataset.id);
+    if (product) openBuyQr(product);
+    return;
+  }
   const button = event.target.closest("button[data-act]");
   if (!button) return;
   const id = button.dataset.id || button.closest(".cx-qty")?.dataset.id;
@@ -281,6 +314,22 @@ els.productList.addEventListener("click", (event) => {
   else state.items.set(id, next);
   renderAll();
   scheduleSave();
+});
+
+els.buyList.addEventListener("click", (event) => {
+  const button = event.target.closest('button[data-act="buy"]');
+  if (!button) return;
+  const product = findProduct(button.dataset.id);
+  if (product) openBuyQr(product);
+});
+
+els.buyAll.addEventListener("click", () => {
+  if (!state.items.size) {
+    toast("先往礼盒里加入至少一件商品。");
+    return;
+  }
+  const items = [...state.items.entries()].map(([id, qty]) => `${id}:${qty}`).join(",");
+  window.open(`box.html?items=${encodeURIComponent(items)}`, "_blank");
 });
 
 els.scenes.addEventListener("click", (event) => {

@@ -293,6 +293,44 @@ export async function logout() {
   location.reload();
 }
 
+// ---- 扫码购买弹层 -----------------------------------------------------------
+
+function buildBuyModal() {
+  const modal = document.createElement("div");
+  modal.className = "cx-modal";
+  modal.id = "cxBuyModal";
+  modal.hidden = true;
+  modal.innerHTML = `
+    <div class="cx-modal-card cx-buy-card">
+      <h3 id="cxBuyName">商品</h3>
+      <p class="cx-muted" id="cxBuySpec" style="margin:0 0 12px"></p>
+      <div class="cx-buy-qr" id="cxBuyQr"></div>
+      <p class="cx-muted" id="cxBuyTip" style="margin:12px 0 0;text-align:center">打开微信「扫一扫」，扫描小程序码即可进入该商品下单。</p>
+      <button class="cx-btn ghost block" id="cxBuyClose" type="button" style="margin-top:14px">关闭</button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector("#cxBuyClose").addEventListener("click", () => {
+    modal.hidden = true;
+  });
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.hidden = true;
+  });
+  return modal;
+}
+
+/** 打开某个商品的小程序码弹层，供顾客扫码购买。 */
+export function openBuyQr(item) {
+  const modal = document.querySelector("#cxBuyModal") || buildBuyModal();
+  const path = item?.qrCodePath || "";
+  modal.querySelector("#cxBuyName").textContent = item?.name || "商品";
+  modal.querySelector("#cxBuySpec").textContent = [item?.brand, item?.specLabel].filter(Boolean).join(" · ");
+  modal.querySelector("#cxBuyQr").innerHTML = path
+    ? `<img src="${escapeHtml(path)}" alt="${escapeHtml(item?.name || "商品")} 小程序码" />`
+    : `<div class="cx-buy-empty">该商品暂未配置小程序码，请到店铺小程序内搜索商品名称下单。</div>`;
+  modal.querySelector("#cxBuyTip").hidden = !path;
+  modal.hidden = false;
+}
+
 // ---- 顶部导航 ---------------------------------------------------------------
 
 export async function mountNav(activePage) {

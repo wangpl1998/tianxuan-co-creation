@@ -11,11 +11,14 @@ import {
   themeLabel,
   themeChipClass,
   groupByFulfillment,
-  makeQrDataUrl
+  makeQrDataUrl,
+  openBuyQr
 } from "./cx-common.js";
 
 const workId = new URLSearchParams(location.search).get("id") || "";
 let current = null;
+// 商品编号 → 商品资料（含小程序码），用于清单里的单件扫码购买。
+let productsById = new Map();
 
 const els = {
   title: document.querySelector("#cxWorkTitle"),
@@ -35,6 +38,7 @@ const els = {
   support: document.querySelector("#cxSupport"),
   intent: document.querySelector("#cxIntent"),
   fork: document.querySelector("#cxFork"),
+  boxList: document.querySelector("#cxBoxList"),
   share: document.querySelector("#cxShare"),
   revise: document.querySelector("#cxRevise"),
   shareBox: document.querySelector("#cxShareBox"),
@@ -43,12 +47,14 @@ const els = {
 };
 
 function itemRow(item) {
+  const buyButton = `<button class="cx-buy-mini" data-buy="${escapeHtml(item.productId)}" type="button">📱 扫码购买</button>`;
   return `
     <div class="cx-list-item">
       <img src="${escapeHtml(item.image)}" alt="" />
       <div class="cx-li-main">
         <h5>${item.emoji || ""} ${escapeHtml(shortName(item))}</h5>
         <div class="cx-spec">${escapeHtml(item.specLabel)}</div>
+        ${buyButton}
       </div>
       <div style="text-align:right">
         <div class="cx-li-price">${money(item.price * item.qty)}</div>
@@ -202,6 +208,17 @@ els.revise.addEventListener("click", async () => {
   location.href = `studio.html?work=${encodeURIComponent(workId)}`;
 });
 
+els.itemList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-buy]");
+  if (!button) return;
+  const product = productsById.get(String(button.dataset.buy));
+  if (product) openBuyQr(product);
+});
+
+els.boxList.addEventListener("click", () => {
+  window.open(`box.html?id=${encodeURIComponent(workId)}`, "_blank");
+});
+
 els.share.addEventListener("click", () => {
   els.shareBox.hidden = !els.shareBox.hidden;
   if (els.shareBox.hidden) return;
@@ -252,13 +269,22 @@ els.versions.addEventListener("click", (event) => {
   load(row.dataset.version);
 });
 
+async function loadProducts() {
+  try {
+    const data = await api.get("/api/community/products");
+    productsById = new Map((data.products || []).map((item) => [String(item.productId), item]));
+  } catch {
+    productsById = new Map();
+  }
+}
+
 async function boot() {
   await mountNav("square");
   if (!workId) {
     els.title.textContent = "缺少作品参数";
     return;
   }
-  await load();
+  await Promise.all([loadProducts(), load()]);
 }
 
 boot();

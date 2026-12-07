@@ -642,13 +642,6 @@ img {
   color: var(--brown-soft);
 }
 
-.cx-product-qr {
-  display: inline-block;
-  margin-top: 2px;
-  color: var(--gold-dark);
-  font-size: 11px;
-}
-
 .cx-product-info .cx-price {
   font-size: 14px;
   font-weight: 700;
@@ -1215,6 +1208,170 @@ img {
   display: block;
   height: 100%;
   background: var(--gold);
+}
+
+/* ---- 扫码购买 ---------------------------------------------------------- */
+.cx-buy-mini {
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  background: var(--cream-2);
+  color: var(--gold-dark);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.cx-buy-mini:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.cx-buy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+}
+
+.cx-buy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cx-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--cream-2);
+}
+
+.cx-buy-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cx-buy-row-main strong {
+  font-size: 13px;
+}
+
+.cx-buy-row-main span {
+  font-size: 11px;
+}
+
+.cx-buy-card {
+  text-align: center;
+}
+
+.cx-buy-qr img {
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.cx-buy-empty {
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--brown-soft);
+  font-size: 13px;
+}
+
+/* ---- 购买清单页 -------------------------------------------------------- */
+.cx-box-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cx-box-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.cx-box-summary[hidden] {
+  display: none;
+}
+
+.cx-box-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.cx-box-card-main {
+  min-width: 0;
+}
+
+.cx-box-card-main h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.cx-box-card-main p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+
+.cx-box-card-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.cx-box-card-qr img {
+  width: 130px;
+  height: 130px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cx-box-card-qr .cx-buy-empty {
+  width: 200px;
+}
+
+@media print {
+  .cx-nav,
+  .cx-footer,
+  .cx-box-actions,
+  .cx-box-share,
+  .cx-assistant {
+    display: none !important;
+  }
+
+  .cx-body {
+    background: #fff;
+  }
+
+  .cx-box-card {
+    break-inside: avoid;
+  }
 }
 
 /* ---- 弹层 / 提示 ------------------------------------------------------- */
