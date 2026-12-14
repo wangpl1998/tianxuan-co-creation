@@ -16,7 +16,7 @@ const refreshLocalButton = document.querySelector("#refreshLocalButton");
 
 const statUsers = document.querySelector("#statUsers");
 const statChats = document.querySelector("#statChats");
-const statToday = document.querySelector("#statToday");
+const statRatedChats = document.querySelector("#statRatedChats");
 const statRating = document.querySelector("#statRating");
 const userTableBody = document.querySelector("#userTableBody");
 const userEmpty = document.querySelector("#userEmpty");
@@ -107,7 +107,7 @@ tabs.forEach((tab) => {
 function renderStats(stats) {
   statUsers.textContent = stats.userCount ?? "–";
   statChats.textContent = stats.conversationCount ?? "–";
-  statToday.textContent = stats.todayCount ?? "–";
+  statRatedChats.textContent = stats.ratingCount ?? "–";
   statRating.textContent = stats.averageRating != null ? `${stats.averageRating} 分` : "暂无";
 }
 
@@ -133,7 +133,6 @@ function renderLogs(entries) {
   for (const entry of entries) {
     const row = document.createElement("tr");
     row.innerHTML = `
-      <td class="muted">${escapeHtml(timeText(entry.startedAt))}</td>
       <td>${entry.user ? escapeHtml(entry.user) : '<span class="muted">匿名</span>'}</td>
       <td class="log-input">${escapeHtml(entry.userInput)}</td>
       <td class="muted">${escapeHtml(entry.mode || "—")}</td>
@@ -161,7 +160,7 @@ async function loadLocal() {
     renderUsers(usersData.users || []);
     renderLogs(logsData.entries || []);
     localLoaded = true;
-    setStatus(`数据已更新 · ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`);
+    setStatus("数据已更新");
   } catch (error) {
     setStatus(error.message || "加载失败");
   }
@@ -211,17 +210,24 @@ function metadataText(metadata) {
   return parts.join(" / ") || "有元数据";
 }
 
+function recordLabel(key, index) {
+  const group = key.split("/", 1)[0];
+  if (group !== "chat" && group !== "chat-events") return key;
+  const id = key.match(/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\.json$/i)?.[1];
+  return (group === "chat" ? "对话记录 " : "反馈事件 ") + (id || String(index + 1));
+}
+
 function renderKeys() {
   keyTableBody.innerHTML = "";
   selectAllBox.checked = false;
 
-  for (const item of keys) {
+  for (const [index, item] of keys.entries()) {
     const row = document.createElement("tr");
+    const label = escapeHtml(recordLabel(item.name, index));
     row.innerHTML = `
-      <td><input type="checkbox" value="${escapeHtml(item.name)}" aria-label="选择 ${escapeHtml(item.name)}" /></td>
-      <td class="key-cell">${escapeHtml(item.name)}</td>
+      <td><input type="checkbox" value="${escapeHtml(item.name)}" aria-label="选择 ${label}" /></td>
+      <td class="key-cell">${label}</td>
       <td class="muted">${escapeHtml(metadataText(item.metadata))}</td>
-      <td class="muted">${escapeHtml(timeText(item.metadata?.startedAt || item.metadata?.createdAt))}</td>
     `;
     keyTableBody.append(row);
   }

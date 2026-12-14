@@ -17,18 +17,11 @@ function element(tag, text) {
   return node;
 }
 
-function beijingDate(value) {
-  if (!value) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date(value));
-}
-
-function periodOf(data) {
-  if (!data.start || !data.end) return "当前无对话日期";
-  const start = beijingDate(data.start);
-  const end = beijingDate(data.end);
-  return (start === end ? start : start + " 至 " + end) + " · 北京时间";
-}
+// Keep the evidence for each source visible independently of the archive's dated audit notes.
+const sourceNotes = {
+  history: "课程模拟测试使用 Node 客户端提交题库中的选购需求。评分按会话和推荐请求关联，分布已与项目的推荐日志核对。",
+  live: "数据来自选购助手已完成的推荐对话以及对应账号提交的评分。同一回答多次评分，以最后一次成功提交的分值为准。"
+};
 
 function summaryOf(data) {
   const counts = data.distribution;
@@ -50,7 +43,7 @@ function summaryOf(data) {
 
 function chartBase() {
   return {
-    section: "评分洞察", period: periodOf(sample),
+    section: "评分洞察",
     sample: sample.label + " · " + sum(sample.distribution) + " 次评分",
     unit: "次"
   };
@@ -71,6 +64,7 @@ function renderCloud(topics) {
     .map(t => ({ label: t.label, value: t.hits }));
   charts.cloud = { ...chartBase(), kind: "wordcloud", title: "选购需求词云",
     subtitle: scope + " · " + n + " 次已评分对话", items,
+    emptyMessage: n ? "这些评分没有命中预设主题" : "所选分值暂无评分",
     notes: "按需求原文匹配预设主题，字号随命中对话数变化。一次对话可命中多个主题，每个主题只计一次。" };
   renderAudienceChart(el("rtCloud"), charts.cloud);
   let reading = "这一分值范围还没有评分。可以选择其他分值或查看全部。";
@@ -108,8 +102,7 @@ function setSelected(value) {
 function renderSample() {
   const { distribution: counts } = sample;
   const { rated, mean, finding, coverage } = summaryOf(sample);
-  const provenance = sample.provenance || (loadedSource === "live" ? "当前应用保存的推荐对话与评分反馈。" : "课程模拟测试");
-  el("rtPeriod").textContent = periodOf(sample) + " · " + sample.conversations + " 次推荐对话";
+  el("rtPeriod").textContent = sample.conversations + " 次推荐对话 · " + rated + " 次有效评分";
   el("rtSourceName").textContent = sample.label;
   el("rtMean").textContent = mean;
   el("rtCount").textContent = rated.toLocaleString("zh-CN");
@@ -136,12 +129,13 @@ function renderSample() {
   const heatRows = topics.filter(t => t.total > 0).map(t => ({ label: t.label, values: t.counts }));
   if (sum(sample.unmatched)) heatRows.push({ label: "未命中主题", values: sample.unmatched });
   charts.heat = { ...common, kind: "heatmap", title: "需求主题 × 推荐评分", subtitle: "全部分值 · 同一行横向读，找出该主题的评分集中区间。",
-    columns, rows: heatRows, notes: "每格为命中该主题且给出该分值的对话数。主题可重叠，不能将各行相加当作对话总数。" };
+    columns, rows: heatRows, emptyMessage: "这个来源暂无已评分对话",
+    notes: "每格为命中该主题且给出该分值的对话数。主题可重叠，不能将各行相加当作对话总数。" };
   charts.distribution = { ...common, kind: "heatmap", title: "评分分布", subtitle: finding,
     columns, rows: [{ label: "对话数", values: counts }], notes: "范围 1–10 分。每个推荐请求最多计一次有效评分。" };
   renderAudienceChart(el("rtHeat"), charts.heat);
   setSelected(selected);
-  el("rtMethods").textContent = provenance + " 评分覆盖率以本来源的推荐对话为分母，平均分只统计已评分对话。词云来自选购需求，表内按当前选定分值列出命中数。";
+  el("rtMethods").textContent = sourceNotes[loadedSource] + " 评分覆盖率以本来源的推荐对话为分母，平均分只统计已评分对话。词云来自选购需求，表内按当前选定分值列出命中数。";
 }
 
 export async function loadRatings(force = false) {
@@ -158,9 +152,15 @@ export async function loadRatings(force = false) {
   el("rtStatus").textContent = "正在读取评分记录…";
   try {
     const res = await fetch("/api/admin/ratings?source=" + source, { signal: request.signal, cache: "no-store" });
+    if (pending !== request) return;
+    if (!res.ok) {
+      el("rtStatus").textContent = res.status === 401 || res.status === 403
+        ? "请登录店主账号后查看评分。"
+        : "评分读取失败，可点「刷新」重试。";
+      return;
+    }
     const data = await res.json();
     if (pending !== request) return;
-    if (!res.ok) throw new Error(data.error || "评分读取失败");
     sample = data.dataset;
     loadedSource = source;
     el("rtResults").hidden = false;
@@ -169,11 +169,11 @@ export async function loadRatings(force = false) {
     el("rtHeatDownload").disabled = false;
     el("rtStatus").textContent = "";
     el("rtExport").disabled = false;
-  } catch (error) {
+  } catch {
     if (pending !== request) return;
     sample = null;
     el("rtResults").hidden = true;
-    el("rtStatus").textContent = error.message + "。可点「刷新」重试。";
+    el("rtStatus").textContent = "评分读取失败，可点「刷新」重试。";
   } finally {
     if (pending === request) pending = null;
   }
@@ -189,10 +189,10 @@ async function download(button, which) {
     else {
       const { mean, rated, coverage, insight } = summaryOf(sample);
       await downloadAudienceReport([charts.distribution, charts.cloud, charts.heat], {
-        title: "选购助手评分报告", period: periodOf(sample), sample: sample.label,
+        title: "选购助手评分报告", sample: sample.label, insightLabel: "评分观察",
         metrics: [{ label: "平均评分", value: mean + " / 10" }, { label: "已评分", value: rated + " 次" },
           { label: "推荐对话", value: sample.conversations + " 次" }, { label: "评分覆盖率", value: coverage }],
-        insight, notes: [sample.provenance, "评分按推荐对话去重。词云与热力图使用预设需求主题。"].filter(Boolean)
+        insight, notes: [sourceNotes[loadedSource], "评分按推荐对话去重。词云与热力图使用预设需求主题。"]
       });
     }
     if (current === sample) el("rtStatus").textContent = "图片已生成。";

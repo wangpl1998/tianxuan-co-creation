@@ -171,9 +171,9 @@ function drawCohorts(node, chart, width, y, pad) {
   return y + Math.ceil(groups.length / columns) * (cellH + 12) - 7;
 }
 
-function blank(node, width, y, pad) {
+function blank(node, width, y, pad, message = "所选时段暂无可统计记录") {
   svgNode("rect", { x: pad, y, width: width - pad * 2, height: 72, rx: 8, fill: "#f0f5f2" }, node);
-  label(node, width / 2, y + 42, "所选时段暂无可统计记录", 15, { "text-anchor": "middle", fill: MUTED });
+  label(node, width / 2, y + 42, message, 15, { "text-anchor": "middle", fill: MUTED });
   return y + 72;
 }
 
@@ -206,7 +206,7 @@ function packWord(placed, w, h, width) {
 function drawWordCloud(node, chart, width, y, pad) {
   const words = (chart.items || []).filter(item => item.label && valueOrNull(item.value) > 0)
     .sort((a, b) => b.value - a.value);
-  if (!words.length) return blank(node, width, y, pad);
+  if (!words.length) return blank(node, width, y, pad, chart.emptyMessage);
   const shown = words.slice(0, 24);
   const inner = width - 2 * pad - 20;
   const palette = [INK, TEAL, "#366b76", "#80602c", "#56714a"];
@@ -241,7 +241,7 @@ function drawWordCloud(node, chart, width, y, pad) {
 function drawHeatmap(node, chart, width, y, pad) {
   const columns = chart.columns || [];
   const rows = chart.rows || [];
-  if (!columns.length || !rows.length) return blank(node, width, y, pad);
+  if (!columns.length || !rows.length) return blank(node, width, y, pad, chart.emptyMessage);
   const inner = width - 2 * pad;
   const values = rows.flatMap(row => (row.values || []).slice(0, columns.length)).map(valueOrNull);
   const max = values.reduce((a, b) => Math.max(a, b ?? 0), 0);
@@ -553,7 +553,7 @@ function reportCover(node, meta, width, pad) {
 }
 
 function reportInsights(node, meta, y, width, pad) {
-  const entries = [["本期观察", meta.insight], ["运营建议", meta.action]].filter(([, value]) => value);
+  const entries = [[meta.insightLabel || "本期观察", meta.insight], ["运营建议", meta.action]].filter(([, value]) => value);
   if (!entries.length) return y;
   const panel = box(node, pad, y, width - pad * 2, 1, "#e3ece2", 12);
   const colW = (width - 2 * pad) / entries.length;
