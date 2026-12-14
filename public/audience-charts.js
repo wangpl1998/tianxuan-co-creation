@@ -177,6 +177,135 @@ function blank(node, width, y, pad) {
   return y + 72;
 }
 
+// Each word has a measured footprint. Pack from the centre outward so the layout
+// stays deterministic when the same period is shown again or exported.
+function packWord(placed, w, h, width) {
+  let best;
+  let distance = Infinity;
+  function tryPosition(x, y) {
+    x = Math.max(0, Math.min(width - w, x));
+    const score = ((x + w / 2 - width / 2) * .68) ** 2 + (y + h / 2) ** 2;
+    if (score >= distance || placed.some(p => x < p.x + p.w && x + w > p.x && y < p.y + p.h && y + h > p.y)) return;
+    best = { x, y, w, h };
+    distance = score;
+  }
+  tryPosition((width - w) / 2, -h / 2);
+  for (const p of placed) {
+    for (const x of [p.x, p.x + (p.w - w) / 2, p.x + p.w - w]) {
+      tryPosition(x, p.y - h - .25);
+      tryPosition(x, p.y + p.h + .25);
+    }
+    for (const y of [p.y, p.y + (p.h - h) / 2]) {
+      tryPosition(p.x - w - .25, y);
+      tryPosition(p.x + p.w + .25, y);
+    }
+  }
+  return best;
+}
+
+function drawWordCloud(node, chart, width, y, pad) {
+  const words = (chart.items || []).filter(item => item.label && valueOrNull(item.value) > 0)
+    .sort((a, b) => b.value - a.value);
+  if (!words.length) return blank(node, width, y, pad);
+  const shown = words.slice(0, 24);
+  const inner = width - 2 * pad - 20;
+  const palette = [INK, TEAL, "#366b76", "#80602c", "#56714a"];
+  const placed = [];
+  const ceiling = Math.min(60, inner / 5, 220 / Math.sqrt(shown.length + 3));
+  for (const item of shown) {
+    const size = 14 + (ceiling - 14) * Math.sqrt(item.value / words[0].value);
+    const count = formats.format(item.value);
+    const countWidth = textWidth(count, 12, 600);
+    const rows = lines(item.label, inner - countWidth - 20, size, 700);
+    const wordWidth = Math.max(...rows.map(row => textWidth(row, size, 700)));
+    const w = Math.min(inner, Math.ceil(wordWidth + countWidth + 18));
+    const h = Math.ceil(rows.length * size * 1.13 + 12);
+    placed.push({ ...packWord(placed, w, h, inner), item, rows, count, size, wordWidth });
+  }
+  const firstY = Math.min(...placed.map(p => p.y));
+  const height = Math.max(...placed.map(p => p.y + p.h)) - firstY;
+  box(node, pad, y, inner + 20, height + 26, "#f2f6ee", 12);
+  placed.forEach((p, i) => {
+    const g = svgNode("g", { class: "cloud-term" }, node);
+    const x = pad + 16 + p.x;
+    const top = y + 17 + p.y - firstY;
+    p.rows.forEach((row, j) => label(g, x, top + p.size * (1 + 1.13 * j), row, p.size,
+      { fill: palette[i % palette.length], "font-weight": 700 }));
+    label(g, x + p.wordWidth + 5, top + p.size, p.count, 12, { fill: MUTED, "font-weight": 600 });
+    svgNode("title", {}, g, p.item.label + " · " + p.count + (chart.unit || ""));
+  });
+  const coverage = shown.length < words.length ? "展示频次最高的 " + shown.length + " 个词，共 " + words.length + " 个" : "共 " + words.length + " 个词";
+  return paragraph(node, "字号随频次变化 · " + coverage, pad, y + height + 34, inner + 20, 13, 19);
+}
+
+function drawHeatmap(node, chart, width, y, pad) {
+  const columns = chart.columns || [];
+  const rows = chart.rows || [];
+  if (!columns.length || !rows.length) return blank(node, width, y, pad);
+  const inner = width - 2 * pad;
+  const values = rows.flatMap(row => (row.values || []).slice(0, columns.length)).map(valueOrNull);
+  const max = values.reduce((a, b) => Math.max(a, b ?? 0), 0);
+  const colors = ["#eaf0e8", "#c7ddc9", "#83b5a0", "#347960", "#164f40"];
+  const levels = [0];
+  for (let i = 1; i <= 4; i++) {
+    const limit = Math.ceil(max * i / 4);
+    if (limit > levels.at(-1)) levels.push(limit);
+  }
+  function colorAt(index) {
+    return colors[Math.round(index * 4 / (levels.length - 1 || 1))];
+  }
+  const longestLabel = Math.max(...rows.map(row => textWidth(row.label, 14, 600)));
+  const rowSpace = Math.max(42, Math.min(inner * .32, longestLabel + 12));
+  const minCol = Math.max(47, textWidth(formats.format(max), 15, 700) + 11);
+  const colsPerBlock = Math.max(1, Math.floor((inner - rowSpace) / minCol));
+  for (let start = 0; start < columns.length; start += colsPerBlock) {
+    const block = columns.slice(start, start + colsPerBlock);
+    const colWidth = (inner - rowSpace) / block.length;
+    const headers = block.map(col => lines(col, colWidth - 6, 13, 600));
+    const headHeight = Math.max(...headers.map(words => words.length)) * 18 + 8;
+    headers.forEach((words, i) => words.forEach((word, j) => label(node,
+      pad + rowSpace + (i + .5) * colWidth, y + 14 + j * 18, word, 13, { "text-anchor": "middle", fill: MUTED, "font-weight": 600 })));
+    y += headHeight;
+    for (const row of rows) {
+      const parts = lines(row.label, rowSpace - 8, 14, 600);
+      const rowHeight = Math.max(35, 18 * parts.length + 8);
+      const middle = y + rowHeight / 2;
+      parts.forEach((part, j) => label(node, pad, middle + 4 + (j - (parts.length - 1) / 2) * 18, part, 14, { "font-weight": 600 }));
+      block.forEach((col, i) => {
+        const value = valueOrNull(row.values?.[start + i]);
+        const index = value === null ? -1 : levels.findIndex(limit => value <= limit);
+        const x = pad + rowSpace + i * colWidth;
+        const tint = index === -1 ? "#f6f5f1" : colorAt(index);
+        const cell = box(node, x + 1, y + 1, colWidth - 2, rowHeight - 2, tint, 4);
+        const text = value === null ? "—" : formats.format(value);
+        if (value === null) {
+          cell.setAttribute("stroke-dasharray", "3 3");
+          cell.setAttribute("stroke", "#b6bcb3");
+        }
+        label(node, x + colWidth / 2, middle + 5, text, 15, { "text-anchor": "middle", "font-weight": 700,
+          fill: tint === colors[3] || tint === colors[4] ? "#fff" : INK });
+        svgNode("title", {}, cell, row.label + " · " + col + " · " + (value === null ? "无数据" : text + (chart.unit || "")));
+      });
+      y += rowHeight;
+    }
+    y += 12;
+  }
+  const keys = levels.map((limit, i) => {
+    const floor = i === 0 ? 0 : levels[i - 1] + 1;
+    return [colorAt(i), floor === limit ? String(limit) : floor + "–" + limit];
+  });
+  if (rows.some(row => columns.some((_, i) => valueOrNull(row.values?.[i]) === null))) keys.push(["#f6f5f1", "— 无数据"]);
+  let keyX = pad;
+  for (const [color, caption] of keys) {
+    const keyWidth = textWidth(caption, 12) + 31;
+    if (keyX > pad && keyX + keyWidth > width - pad) { keyX = pad; y += 23; }
+    box(node, keyX, y + 2, 12, 12, color, 2);
+    label(node, keyX + 16, y + 13, caption, 12, { fill: MUTED });
+    keyX += keyWidth;
+  }
+  return y + 22;
+}
+
 function drawBars(node, chart, width, y, pad) {
   const items = (chart.items || []).filter(item => valueOrNull(item.value) !== null).sort((a, b) => b.value - a.value);
   if (!items.length) return blank(node, width, y, pad);
@@ -300,11 +429,13 @@ function chartSvg(chart, width, mode = "standalone") {
     day + "，" + (chart.series || []).map(s => s.label + " " + (valueOrNull(s.values?.[i]) ?? "缺失")).join("，"));
   if (chart.kind === "cohorts") description = (chart.cohorts || []).map(g =>
     g.label + "，样本 " + g.total + " 人，参与率 " + percent(g.active, g.total) + "，意向率 " + percent(g.intent, g.total));
+  if (chart.kind === "heatmap") description = (chart.rows || []).map(row =>
+    row.label + "，" + (chart.columns || []).map((col, i) => col + " " + (valueOrNull(row.values?.[i]) ?? "无数据")).join("，"));
   svgNode("desc", {}, node, [chart.unit && "单位为" + chart.unit, ...description].filter(Boolean).join("。"));
   const bg = svgNode("rect", { width: "100%", height: "100%", fill: "#ffffff" }, node);
   let y = 20;
   if (mode === "standalone") {
-    label(node, pad, y + 13, "天选铺子  /  用户分析", 13, { fill: TEAL, "font-weight": 700 });
+    label(node, pad, y + 13, "天选铺子  /  " + (chart.section || "用户分析"), 13, { fill: TEAL, "font-weight": 700 });
     y += 28;
   }
   const titleSize = width < 520 ? 22 : 26;
@@ -314,7 +445,8 @@ function chartSvg(chart, width, mode = "standalone") {
   const meta = [standalone && chart.period, standalone && chart.sample, chart.unit && "单位 · " + chart.unit].filter(Boolean);
   y = paragraph(node, meta.join("　|　"), pad, y + 9, bodyWidth, 13, 20);
   y += 13;
-  const draw = { composition: drawComposition, cohorts: drawCohorts, trend: drawTrend, bars: drawBars }[chart.kind] || drawBars;
+  const draw = { composition: drawComposition, cohorts: drawCohorts, trend: drawTrend, bars: drawBars,
+    heatmap: drawHeatmap, wordcloud: drawWordCloud }[chart.kind] || drawBars;
   y = draw(node, chart, width, y, pad, mode === "preview");
   if (chart.notes?.length) {
     y += 13;

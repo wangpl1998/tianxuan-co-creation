@@ -1,5 +1,10 @@
 const EVENT_TYPES = new Set(["rating", "low_score_reason", "product_detail_click"]);
 
+export function validRating(value) {
+  if (typeof value === "string" && /^(?:[1-9]|10)$/.test(value)) return Number(value);
+  return Number.isInteger(value) && value >= 1 && value <= 10 ? value : null;
+}
+
 function cleanKeyPart(value, fallback = "unknown") {
   const cleaned = String(value || "")
     .trim()
@@ -63,8 +68,8 @@ export function normalizeClientLogEvent(body, context = {}) {
   };
 
   if (eventType === "rating") {
-    const rating = Number(body?.rating);
-    if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+    const rating = validRating(body?.rating);
+    if (rating === null) {
       throw new Error("评分必须是 1 到 10。");
     }
     event.rating = rating;

@@ -212,13 +212,19 @@ function responseContextFrom(data) {
   };
 }
 
-function sendLogEvent(payload) {
-  return fetch("/api/feedback", {
+async function sendLogEvent(payload) {
+  const response = await fetch("/api/feedback", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload),
     keepalive: true
   });
+  if (!response.ok) {
+    const error = new Error("反馈未能保存。");
+    error.status = response.status;
+    throw error;
+  }
+  return response;
 }
 
 function eventPayload(context, eventType, data = {}) {
@@ -343,8 +349,8 @@ function createFeedbackWidget() {
       await sendLogEvent(eventPayload(feedbackState.context, "low_score_reason", { reason }));
       statusEl.textContent = "已提交";
       setTimeout(() => widget.classList.add("hidden"), 900);
-    } catch {
-      statusEl.textContent = "提交失败，请稍后再试。";
+    } catch (error) {
+      statusEl.textContent = error.status === 404 ? "这次回答已无法关联评分，请重新提问后评价。" : "提交失败，请稍后再试。";
     } finally {
       submitEl.disabled = false;
     }

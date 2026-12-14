@@ -1,4 +1,5 @@
 import { loadAudience } from "./audience.js";
+import { loadRatings } from "./ratings.js";
 
 // ---- 通用 ------------------------------------------------------------------
 const statusText = document.querySelector("#statusText");
@@ -6,6 +7,7 @@ const countText = document.querySelector("#countText");
 const tabs = [...document.querySelectorAll(".admin-tab")];
 const views = {
   audience: document.querySelector("#viewAudience"),
+  ratings: document.querySelector("#viewRatings"),
   users: document.querySelector("#viewUsers"),
   logs: document.querySelector("#viewLogs"),
   kv: document.querySelector("#viewKv")
@@ -66,7 +68,8 @@ async function checkAuth() {
   const response = await fetch("/api/admin/check");
   if (response.ok) return true;
   document.querySelector("#adminSignIn").hidden = false;
-  setStatus(response.status === 403 ? "尚未配置店主账号。" : "请使用店主账号登录，查看用户分析。");
+  if (location.hash === "#ratings") document.querySelector("#adminSignIn").href = "/owner.html?next=ratings";
+  setStatus(response.status === 403 ? "尚未配置店主账号。" : "请使用店主账号登录，查看店铺分析数据。");
   return false;
 }
 
@@ -82,15 +85,22 @@ function switchView(view) {
   }
   const legacyView = view === "users" || view === "logs";
   document.querySelector("#legacyStats").hidden = !legacyView;
-  document.querySelector("#adminStatus").hidden = view === "audience";
+  document.querySelector("#adminStatus").hidden = view === "audience" || view === "ratings";
   countText.textContent = "";
   if (view === "audience") loadAudience();
+  if (view === "ratings") loadRatings();
   if (legacyView && !localLoaded) loadLocal();
   if (view === "kv" && !kvLoaded) loadKeys();
 }
 
 tabs.forEach((tab) => {
-  tab.addEventListener("click", () => switchView(tab.dataset.view));
+  tab.addEventListener("click", () => {
+    const view = tab.dataset.view;
+    if (view === "ratings" || location.hash === "#ratings") {
+      history.replaceState(null, "", location.pathname + location.search + (view === "ratings" ? "#ratings" : ""));
+    }
+    switchView(view);
+  });
 });
 
 // ---- 本地数据（注册用户 / 对话记录）----------------------------------------
@@ -162,6 +172,8 @@ refreshLocalButton.addEventListener("click", () => {
     loadKeys();
   } else if (currentView === "audience") {
     loadAudience(true);
+  } else if (currentView === "ratings") {
+    loadRatings(true);
   } else {
     loadLocal();
   }
@@ -349,7 +361,7 @@ deletePrefixButton.addEventListener("click", () => {
 async function init() {
   if (!(await checkAuth())) return;
   document.querySelector(".admin-tabs").hidden = false;
-  switchView("audience");
+  switchView(location.hash === "#ratings" ? "ratings" : "audience");
 }
 
 init().catch(() => setStatus("未能连接后台，请刷新页面重试。"));

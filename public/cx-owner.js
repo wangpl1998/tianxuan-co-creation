@@ -61,7 +61,9 @@ function renderGate() {
     errEl.textContent = "";
     try {
       await api.post("/api/admin/login", { username, password });
-      if (new URLSearchParams(location.search).get("next") === "analytics") location.replace("/admin.html");
+      const destination = new URLSearchParams(location.search).get("next");
+      if (destination === "ratings") location.replace("/admin.html#ratings");
+      else if (destination === "analytics") location.replace("/admin.html");
       else location.reload();
     } catch (error) {
       errEl.textContent = error.message || "登录失败。";

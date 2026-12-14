@@ -15,6 +15,7 @@ import { normalizeClientLogEvent } from "./src/log-events.js";
 import { hashPassword, verifyPassword } from "./src/password.js";
 import { createCommunityStore, STYLE_META } from "./src/community-store.js";
 import { buildAudienceReport } from "./src/audience.js";
+import { createRatingRecorder, mergeLoggedRatings, ratingContext, ratingKey, readLiveRatings } from "./src/rating-analysis.js";
 import { createAppStorage } from "./src/app-storage.js";
 import { loadShopSignals, recordShopSignal } from "./src/shop-signals.js";
 import { generateGiftBoxCopy, analyzeWorkFeedback } from "./src/giftbox-core.js";
@@ -37,6 +38,7 @@ if (process.env.RENDER === "true" && !process.env.DATABASE_URL?.trim()) {
   throw new Error("Render 缺少 DATABASE_URL，无法使用店铺的持久数据库。");
 }
 const storage = createAppStorage({ dataDir: DATA_DIR });
+const ratingRecorder = createRatingRecorder(storage);
 function readShopSignals(days, now) {
   return loadShopSignals(storage, days, now);
 }
@@ -373,19 +375,23 @@ async function handleRecommendStream(req, res, user = null) {
     if (user) {
       recordShopSignal(storage, user, "ask").catch(() => console.warn("[分析] 选购咨询信号保存失败。"));
     }
+    const logContext = {
+      requestId: crypto.randomUUID(),
+      sessionId: String(sessionId || "").trim().replace(/\s+/g, " ").slice(0, 80) || "unknown",
+      user, client: requestClientContext(req)
+    };
+    const finishRating = ratingRecorder.start(ratingKey(logContext), ratingContext(message));
     res.writeHead(200, sseHeaders());
     const stream = await createRecommendationStream({
       message,
       history: Array.isArray(history) ? history : [],
       products,
       config: modelConfigFromEnv(process.env),
-      logContext: {
-        requestId: crypto.randomUUID(),
-        sessionId: String(sessionId || "").trim().slice(0, 80) || "unknown",
-        user,
-        client: requestClientContext(req)
-      },
-      onLog: appendChatLog
+      logContext,
+      onLog(entry) {
+        void finishRating(entry.status === "completed");
+        return appendChatLog(entry);
+      }
     });
     await pipeWebStreamToNode(stream, res);
   } catch (error) {
@@ -749,16 +755,27 @@ function handleAdminCheck(req, res) {
 }
 
 async function handleFeedback(req, res, user = null) {
+  let event;
   try {
     const body = await readBody(req);
-    const event = normalizeClientLogEvent(body, {
+    event = normalizeClientLogEvent(body, {
       user,
       client: requestClientContext(req)
     });
-    await appendFeedbackLog(event);
-    sendJson(res, 200, { ok: true, stored: "local_event_log" });
   } catch (error) {
-    sendJson(res, 400, { error: error.message || "反馈保存失败。" });
+    return sendJson(res, 400, { error: error.message || "反馈格式无效。" });
+  }
+  try {
+    if (event.eventType === "rating") {
+      const accepted = await ratingRecorder.rate(ratingKey(event), event.rating);
+      if (!accepted) return sendJson(res, 404, { error: "找不到可关联的本次回答，请刷新后重新提问。" });
+      await appendFeedbackLog(event).catch(() => console.warn("[评分] 本地日志副本写入失败。"));
+      return sendJson(res, 200, { ok: true, stored: "rating" });
+    }
+    await appendFeedbackLog(event);
+    return sendJson(res, 200, { ok: true, stored: "local_event_log" });
+  } catch {
+    return sendJson(res, 503, { error: "反馈暂时未能保存，请稍后重试。" });
   }
 }
 
@@ -788,15 +805,13 @@ async function handleAdminUsers(res) {
   sendJson(res, 200, { ok: true, users });
 }
 
-async function handleAdminLogs(req, res) {
-  const url = new URL(req.url || "/", "http://localhost");
-  const limit = Math.max(1, Math.min(500, Number(url.searchParams.get("limit") || 100)));
-
-  let text = "";
+async function readLogLines(file) {
+  let text;
   try {
-    text = await readFile(CHAT_LOG_PATH, "utf8");
-  } catch {
-    text = "";
+    text = await readFile(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
   }
 
   const all = [];
@@ -808,6 +823,14 @@ async function handleAdminLogs(req, res) {
       // 跳过损坏行
     }
   }
+  return all;
+}
+
+async function handleAdminLogs(req, res) {
+  const url = new URL(req.url || "/", "http://localhost");
+  const limit = Math.max(1, Math.min(500, Number(url.searchParams.get("limit") || 100)));
+  const [conversations, events] = await Promise.all([readLogLines(CHAT_LOG_PATH), readLogLines(FEEDBACK_LOG_PATH)]);
+  const all = mergeLoggedRatings(conversations, events);
 
   const today = new Date().toISOString().slice(0, 10);
   const ratings = all.map((item) => item?.feedback?.rating).filter((value) => typeof value === "number");
@@ -1345,6 +1368,21 @@ const server = createServer(async (req, res) => {
     }
   }
 
+  if (req.method === "GET" && url.pathname === "/api/admin/ratings") {
+    res.setHeader("cache-control", "private, no-store");
+    if (!adminGuard(req, res)) return;
+    const source = url.searchParams.get("source") ?? "history";
+    if (!["history", "live"].includes(source)) return sendJson(res, 400, { error: "未知的评分来源。" });
+    try {
+      const dataset = source === "history"
+        ? JSON.parse(await readFile(path.join(__dirname, "src", "data", "rating-history.json"), "utf8"))
+        : await readLiveRatings(storage);
+      return sendJson(res, 200, { ok: true, dataset });
+    } catch {
+      return sendJson(res, 503, { error: "暂时无法加载评分数据，请稍后重试。" });
+    }
+  }
+
   if (req.method === "GET" && url.pathname === "/api/admin/users") {
     if (!adminGuard(req, res)) return;
     await handleAdminUsers(res);
@@ -1353,7 +1391,8 @@ const server = createServer(async (req, res) => {
 
   if (req.method === "GET" && url.pathname === "/api/admin/logs") {
     if (!adminGuard(req, res)) return;
-    await handleAdminLogs(req, res);
+    try { await handleAdminLogs(req, res); }
+    catch { sendJson(res, 503, { error: "读取对话或评价数据失败。" }); }
     return;
   }
 

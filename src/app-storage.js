@@ -9,8 +9,24 @@ const TABLE = "app_state";
 
 function createFileStorage(dataDir) {
   let pendingSignal = Promise.resolve();
+  const pendingPatches = new Map();
   return {
     kind: "file",
+    async patchExisting(name, changes) {
+      const previous = pendingPatches.get(name) || Promise.resolve();
+      const next = previous.catch(() => {}).then(async () => {
+        const doc = await this.read(name, { strict: true });
+        if (doc === null) return false;
+        await this.write(name, { ...doc, ...changes });
+        return true;
+      });
+      pendingPatches.set(name, next);
+      try {
+        return await next;
+      } finally {
+        if (pendingPatches.get(name) === next) pendingPatches.delete(name);
+      }
+    },
     async addDayFlag(name, key) {
       const next = pendingSignal.then(async () => {
         const file = path.join(dataDir, name + ".json");
@@ -103,6 +119,14 @@ function createPostgresStorage(connectionString) {
 
   return {
     kind: "postgres",
+    async patchExisting(name, changes) {
+      const db = await pool();
+      const result = await db.query(
+        `update ${TABLE} set doc = doc || $2::jsonb, updated_at = now() where name = $1`,
+        [name, changes]
+      );
+      return result.rowCount > 0;
+    },
     async addDayFlag(name, key) {
       const db = await pool();
       await db.query(

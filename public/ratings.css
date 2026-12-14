@@ -1,0 +1,54 @@
+#viewRatings { color: #183c32; }
+#rtStatus { color: #305947; font-size: 14px; }
+#rtStatus:empty { display: none; }
+.rt-overview { display: grid; grid-template-columns: minmax(245px, .8fr) minmax(0, 1.65fr); gap: 16px; margin: 20px 0 16px; }
+.rt-scorecard, .rt-histogram { border-radius: 16px; padding: clamp(18px, 2.3vw, 28px); }
+.rt-scorecard { background: #183d32; color: #fff9e7; display: flex; flex-direction: column; justify-content: center; }
+#rtSourceName { font-size: 13px; color: #efd396; letter-spacing: .035em; margin-bottom: 9px; }
+.rt-scorecard h3 { margin: 0; font-weight: 600; font-size: 17px; }
+.rt-big { display: flex; gap: 9px; align-items: baseline; margin: 4px 0 15px; }
+.rt-big strong { font: 500 clamp(54px, 6.3vw, 84px)/1.02 Georgia, serif; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums; }
+.rt-big span { font-size: 15px; color: #d6e1d6; white-space: nowrap; }
+.rt-stat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #547261; padding-top: 12px; }
+.rt-stat-pair b, .rt-stat-pair span { display: block; }
+.rt-stat-pair b { font: 650 23px/1.2 Georgia, serif; }
+.rt-stat-pair span { margin-top: 4px; font-size: 12px; color: #d9e2d4; }
+.rt-histogram { border: 1px solid #d9ded3; background: #fffefa; }
+.rt-histogram h3 { font-size: 22px; margin: 0; }
+.rt-histogram p { font-size: 14px; color: #4c6355; margin: 6px 0 12px; }
+#rtBars { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); gap: clamp(1px,.6vw,8px); }
+.rt-score-btn { display: grid; grid-template-rows: 18px 63px 20px; align-items: end; justify-items: center; width: 100%; padding: 5px 1px 2px; min-height: 0; border: 1px solid transparent; background: transparent; color: #355342; font-size: 13px; font-variant-numeric: tabular-nums; }
+.rt-score-btn:hover, .rt-score-btn[aria-pressed="true"] { background: #f1eee1; border-color: #d7c18d; }
+.rt-score-btn b { font-size: 13px; }
+.rt-score-btn i { display: block; width: min(75%, 34px); height: var(--bar); background: #548573; border-radius: 4px 4px 1px 1px; }
+.rt-score-btn[data-peak="true"] i { background: #195141; }
+.rt-score-btn[aria-pressed="true"] i { background: #a6601d; }
+.rt-score-btn span { display: block; align-self: stretch; width: 100%; border-top: 1px solid #ccd5c9; line-height: 20px; white-space: nowrap; }
+.rt-filter-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; color: #53695a; font-size: 12px; }
+.rt-filter-note button { min-height: 30px; padding: 2px 10px; width: auto; font-size: 13px; }
+.rt-filter-note button[aria-pressed="true"] { border-color: #698774; background: #ecf1e9; }
+.rt-chart-grid { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.35fr); gap: 16px; align-items: start; }
+.rt-chart-grid article { border-top: 3px solid #60806a; }
+.rt-cloud-card { border-top-color: #bc8a43 !important; }
+.rt-reading { margin: 0 22px 14px; padding: 10px 13px; background: #f7f3e7; color: #4f513c; font-size: 14px; line-height: 1.65; border-radius: 6px; }
+.rt-details summary { font-weight: 700; cursor: pointer; }
+.rt-details .aud-caption { line-height: 1.7; }
+@media (max-width: 800px) {
+  .rt-chart-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 680px) {
+  .rt-overview { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #viewRatings .aud-controls label, #viewRatings .aud-controls button, .rt-chart-grid button { width: auto; }
+  .rt-score-btn { grid-template-rows: 18px 53px 20px; }
+  .rt-score-btn span { font-size: 11px; }
+  .rt-scorecard { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 0 14px; }
+  #rtSourceName, .rt-scorecard h3 { grid-column: 1/-1; }
+  .rt-big { margin: 7px 0 0; }
+  .rt-stat-pair { border-top: 0; border-left: 1px solid #547261; padding: 0 0 0 12px; }
+  .rt-stat-pair b { font-size: 18px; }
+}
+@media (max-width: 350px) {
+  .rt-histogram { padding: 13px 9px; }
+  .rt-scorecard { display: flex; align-items: stretch; }
+  .rt-stat-pair { padding: 9px 0 0; border-left: 0; }
+}

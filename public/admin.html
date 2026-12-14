@@ -7,6 +7,7 @@
     <title>数据后台 · 天选铺子</title>
     <link rel="stylesheet" href="/admin.css" />
     <link rel="stylesheet" href="/audience.css" />
+    <link rel="stylesheet" href="/ratings.css" />
   </head>
   <body>
     <main class="admin-shell">
@@ -49,6 +50,7 @@
 
       <section class="admin-tabs" aria-label="数据分类" hidden>
         <button type="button" class="admin-tab active" data-view="audience">用户分析</button>
+        <button type="button" class="admin-tab" data-view="ratings">评分洞察</button>
         <button type="button" class="admin-tab" data-view="users">注册用户</button>
         <button type="button" class="admin-tab" data-view="logs">对话记录</button>
         <button type="button" class="admin-tab" data-view="kv">KV 日志</button>
@@ -99,6 +101,52 @@
               <dt>顾客体验 · 第 4 章，第 34 页</dt><dd>为每群设计一个使用场景和一个可验证的动作。例如为新注册用户提供首次选购指引，再看后续周期的参与人数。</dd>
               <dt>数据范围</dt><dd id="audScope"></dd>
             </dl>
+          </details>
+        </div>
+      </div>
+
+      <div id="viewRatings" class="admin-view hidden-view">
+        <section class="aud-heading">
+          <div><h2>选购助手评分洞察</h2><p id="rtPeriod">按推荐对话统计 1–10 分反馈</p></div>
+          <div class="aud-controls">
+            <label><span>数据来源</span><select id="rtSource">
+              <option value="history">历史课堂样本</option>
+              <option value="live">上线后采集</option>
+            </select></label>
+            <button id="rtExport" class="aud-primary" type="button" disabled>下载评分报告 ↓</button>
+          </div>
+        </section>
+        <p role="status" id="rtStatus" aria-live="polite"></p>
+        <div id="rtResults" hidden>
+          <div class="rt-overview">
+            <section class="rt-scorecard" aria-labelledby="rtHeadline">
+              <div id="rtSourceName"></div>
+              <h3 id="rtHeadline">平均推荐评分</h3>
+              <div class="rt-big"><strong id="rtMean"></strong><span>/ 10 分</span></div>
+              <div class="rt-stat-pair"><div><b id="rtCount"></b><span>已评分对话</span></div><div><b id="rtCoverage"></b><span>评分覆盖率</span></div></div>
+            </section>
+            <section class="rt-histogram" aria-labelledby="rtHistTitle">
+              <h3 id="rtHistTitle">评分分布</h3>
+              <p id="rtHistCaption"></p>
+              <div id="rtBars" role="group" aria-label="按推荐评分筛选需求词云"></div>
+              <div class="rt-filter-note"><span>点选分值，查看对应需求词云</span><button type="button" id="rtAll" aria-pressed="true">全部分值</button></div>
+            </section>
+          </div>
+          <div class="rt-chart-grid">
+            <article class="aud-chart rt-cloud-card">
+              <div id="rtCloud"></div>
+              <p class="rt-reading" id="rtReading"></p>
+              <footer><button type="button" id="rtCloudDownload">下载词云 PNG ↓</button></footer>
+            </article>
+            <article class="aud-chart rt-heat-card">
+              <div id="rtHeat"></div>
+              <footer><button type="button" id="rtHeatDownload">下载热力图 PNG ↓</button></footer>
+            </article>
+          </div>
+          <details class="aud-panel rt-details">
+            <summary>查看主题明细与统计口径</summary>
+            <p id="rtMethods" class="aud-caption"></p>
+            <div class="aud-scroll"><table><thead><tr><th>需求主题</th><th>当前分值命中对话</th><th>全部分值命中对话</th><th>该主题平均评分</th></tr></thead><tbody id="rtRows"></tbody></table></div>
           </details>
         </div>
       </div>
