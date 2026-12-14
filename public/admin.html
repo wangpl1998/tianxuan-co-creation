@@ -11,11 +11,11 @@
   <body>
     <main class="admin-shell">
       <header class="admin-header">
-        <div>
-          <p>天选铺子 · 运营后台</p>
-          <h1>数据后台</h1>
+        <div class="admin-brand">
+          <img src="/assets/brand/tianxuan-icon.png" width="46" height="46" alt="">
+          <div><p>天选铺子</p><h1>数据后台</h1></div>
         </div>
-        <a href="/">返回店铺 ↗</a>
+        <nav class="admin-crosslinks" aria-label="店铺入口"><a href="/owner.html">店主工作台</a><a href="/">返回店铺 ↗</a></nav>
       </header>
 
       <section class="stat-grid" id="legacyStats" aria-label="数据概览" hidden>
@@ -49,10 +49,10 @@
 
       <section class="admin-tabs" aria-label="数据分类" hidden>
         <button type="button" class="admin-tab active" data-view="audience">用户分析</button>
-        <button type="button" class="admin-tab" data-view="users">👥 注册用户</button>
-        <button type="button" class="admin-tab" data-view="logs">💬 对话记录</button>
-        <button type="button" class="admin-tab" data-view="kv">🗂️ KV 日志（线上）</button>
-        <button type="button" id="refreshLocalButton" class="admin-refresh">🔄 刷新</button>
+        <button type="button" class="admin-tab" data-view="users">注册用户</button>
+        <button type="button" class="admin-tab" data-view="logs">对话记录</button>
+        <button type="button" class="admin-tab" data-view="kv">KV 日志</button>
+        <button type="button" id="refreshLocalButton" class="admin-refresh">刷新</button>
       </section>
 
       <div id="viewAudience" class="admin-view hidden-view">
@@ -62,22 +62,21 @@
             <label><span>分析周期</span>
               <select id="audDays"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
             </label>
-            <button id="audExport" class="aud-primary" type="button" disabled>下载整份图表 PNG</button>
+            <button id="audPresent" type="button" disabled>课堂演示</button>
+            <button id="audExport" class="aud-primary" type="button" disabled>导出高清报告 ↓</button>
           </div>
         </section>
         <p id="audStatus" role="status" aria-live="polite"></p>
         <div id="audResults" hidden>
-          <section id="audKpis" class="aud-kpis" aria-label="本期指标"></section>
-          <section class="aud-insight" aria-labelledby="audInsightTitle">
-            <div><span>店主观察</span><h3 id="audInsightTitle"></h3></div>
-            <p id="audInsightBody"></p>
-          </section>
+          <div class="aud-overview">
+            <section class="aud-insight" aria-labelledby="audInsightTitle">
+              <div class="aud-focus-head"><span>运营观察</span><label><span class="aud-sr">选择要观察的用户群</span><select id="audFocus"></select></label></div>
+              <div aria-live="polite"><h3 id="audInsightTitle"></h3><p id="audInsightBody"></p></div>
+              <button type="button" id="audFocusMembers">查看这组用户 →</button>
+            </section>
+            <section id="audKpis" class="aud-kpis" aria-label="本期指标"></section>
+          </div>
           <div class="aud-charts" id="audCharts"></div>
-          <section class="aud-panel">
-            <h3>新、老用户的参与有何差异？</h3>
-            <p class="aud-caption">以各组注册人数为分母。并排查看参与率和意向率，选择下一次内容测试的受众。</p>
-            <div class="aud-scroll"><table><thead><tr><th>按注册时间</th><th>样本人数</th><th>有参与 / 参与率</th><th>有意向 / 意向率</th></tr></thead><tbody id="audCohorts"></tbody></table></div>
-          </section>
           <section class="aud-panel">
             <h3>每一群，可以怎样经营？</h3>
             <p class="aud-caption">按表格从上到下判断，每位用户归入首个符合条件的群体。点选群名可查看成员。</p>
@@ -185,6 +184,18 @@
       </div>
     </main>
 
+    <dialog id="audProjection" aria-labelledby="audProjectionTitle">
+      <header>
+        <div><h2 id="audProjectionTitle">用户分析 · 课堂演示</h2><p id="audProjectionPeriod"></p></div>
+        <button type="button" id="audProjectionClose" autofocus>退出</button>
+      </header>
+      <div id="audProjectionPlot"></div>
+      <footer>
+        <button type="button" id="audSlidePrev">← 上一图</button>
+        <span id="audSlideCount" aria-live="polite"></span>
+        <button type="button" id="audSlideNext">下一图 →</button>
+      </footer>
+    </dialog>
     <script type="module" src="/admin.js"></script>
   </body>
 </html>

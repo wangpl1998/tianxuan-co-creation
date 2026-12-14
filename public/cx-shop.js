@@ -20,9 +20,9 @@ const playFilm = document.querySelector("#heroPlay");
 const video = document.querySelector("#shopVideo");
 
 const features = new Map([
-  ["5034828", { flavor: "puff", name: "榴莲果肉泡芙", line1: "咬开酥壳，", line2: "遇见榴莲。" }],
-  ["5034906", { flavor: "pastry", name: "榴莲芝士酥", line1: "掰开金酥，", line2: "藏着榴莲。" }],
-  ["5034829", { flavor: "crepe", name: "可丽饼冰淇淋", line1: "卷起薄饼，", line2: "裹住冰凉。" }]
+  ["5034828", { flavor: "puff", name: "榴莲果肉泡芙" }],
+  ["5034906", { flavor: "pastry", name: "榴莲芝士酥" }],
+  ["5034829", { flavor: "crepe", name: "榴莲可丽饼冰淇淋" }]
 ]);
 const featuredIds = [...features.keys()];
 const selectionKey = "tianxuan.shop.selected";
@@ -31,6 +31,13 @@ let shop = {};
 let expanded = false;
 let heroProduct = null;
 const selected = new Set();
+
+function featuredPack(product) {
+  const sizeInName = product.name?.match(/\d+(?:\.\d+)?\s*(?:克|g)\s*[*×]\s*\d+\s*(?:枚|支)(?:[（(][^）)]*[）)])?/i);
+  const spec = sizeInName?.[0] || product.specLabel || "";
+  return spec.replace(/\*/g, " × ").replace(/(\d)\s*(?:g|克)/gi, "$1 克")
+    .replace(/(\d)\s*(枚|盒|支)/g, "$1 $2");
+}
 
 function renderHero(product, emptyMessage = "") {
   heroProduct = product || null;
@@ -44,21 +51,26 @@ function renderHero(product, emptyMessage = "") {
 
   const price = document.querySelector("#heroPrice");
   const label = document.querySelector("#heroProductName");
+  const pack = document.querySelector("#heroPack");
+  const brand = document.querySelector("#heroBrand");
   if (!heroProduct) {
     label.textContent = emptyMessage;
     price.textContent = "";
+    pack.textContent = brand.textContent = "";
+    heroImage.hidden = true;
     return;
   }
   const feature = features.get(product.productId);
   heroEl.dataset.flavor = feature.flavor;
-  document.querySelector("#heroLine1").textContent = feature.line1;
-  document.querySelector("#heroLine2").textContent = feature.line2;
+  pack.textContent = featuredPack(product);
+  brand.textContent = product.brand || "";
   label.textContent = feature.name;
   price.textContent = money(product.price);
   heroImage.alt = `${feature.name}商品主图`;
   heroImage.hidden = !product.image;
   if (product.image) heroImage.src = product.image;
   heroPoster.setAttribute("aria-label", `选购${feature.name}`);
+  heroBuy.setAttribute("aria-label", `选购${feature.name}，${price.textContent}`);
 }
 
 for (const button of featureButtons) {

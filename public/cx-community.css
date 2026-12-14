@@ -138,6 +138,13 @@ img {
   gap: 10px;
 }
 
+#cxNavName {
+  max-width: 10em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* 右上角管理员入口小按钮（齿轮图标） */
 .cx-admin-btn {
   width: 32px;
@@ -1745,34 +1752,48 @@ img {
 }
 
 /* ---- 弹层 / 提示 ------------------------------------------------------- */
-.cx-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(74, 59, 42, 0.42);
-}
-
-.cx-modal[hidden] {
-  display: none;
-}
-
-.cx-modal-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--white);
+.cx-login-dialog {
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 26px;
-  box-shadow: 0 24px 60px rgba(74, 59, 42, 0.3);
+  background: var(--white);
+  color: var(--brown);
+  box-shadow: 0 24px 72px rgba(26, 52, 39, 0.24);
+  overscroll-behavior: contain;
 }
 
-.cx-modal-card h3 {
-  margin: 0 0 4px;
-  font-size: 20px;
+.cx-login-dialog::backdrop { background: rgb(20 36 28 / 48%); }
+.cx-modal-card {
+  padding: 26px;
 }
+.cx-login-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.cx-login-head img { mix-blend-mode: multiply; }
+.cx-login-head h3 { margin: 0; color: #224a3c; font-size: 23px; }
+.cx-login-close {
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2eee6;
+  color: #514c40;
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cx-modal-card > .cx-muted { margin: 10px 0; }
+.cx-login-dialog .cx-input { font-size: 16px; }
+.cx-login-dialog .cx-input:focus { outline: 2px solid #456b52; outline-offset: 1px; }
+.cx-login-dialog .cx-btn.primary { background: #214b3c; color: white; border-color: #214b3c; }
+.cx-login-dialog .cx-form-error:empty { min-height: 0; }
 
 .cx-auth-tabs {
   display: flex;
@@ -1797,7 +1818,7 @@ img {
 
 .cx-auth-tab.active {
   background: var(--white);
-  color: var(--brown);
+  color: #214b3c;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(74, 59, 42, 0.1);
 }
@@ -2020,9 +2041,9 @@ img {
   .cx-brand {
     font-size: 17px;
   }
-  .cx-nav-user {
-    margin-left: auto;
-  }
+  .cx-nav-right { margin-left: auto; gap: 6px; }
+  .cx-nav-user { gap: 6px; }
+  #cxNavName { max-width: clamp(3.5em, calc(100vw - 258px), 9em); }
   .cx-nav-links {
     order: 9;
     flex: 1 0 100%;

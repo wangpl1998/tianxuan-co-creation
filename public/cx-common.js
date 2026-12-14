@@ -148,61 +148,53 @@ export function toast(message) {
 // ---- 登录弹层 ---------------------------------------------------------------
 
 let loginResolver = null;
+let pendingLogin = null;
 
 function buildLoginModal() {
-  const modal = document.createElement("div");
-  modal.className = "cx-modal";
+  const modal = document.createElement("dialog");
+  modal.className = "cx-login-dialog";
   modal.id = "cxLoginModal";
-  modal.hidden = true;
+  modal.setAttribute("aria-labelledby", "cxAuthTitle");
   modal.innerHTML = `
     <div class="cx-modal-card">
-      <h3>登录天选共创社</h3>
-      <p class="cx-muted" id="cxAuthDesc">登录后就能发布礼盒，给喜欢的搭配送一票。</p>
-      <div class="cx-auth-tabs">
-        <button class="cx-auth-tab active" data-tab="login" type="button">登录</button>
-        <button class="cx-auth-tab" data-tab="register" type="button">注册</button>
+      <header class="cx-login-head">
+        <img src="/assets/brand/tianxuan-icon.png" alt="" width="48" height="48" />
+        <h3 id="cxAuthTitle">登录天选铺子</h3>
+        <button class="cx-login-close" id="cxLoginCancel" type="button" aria-label="关闭">×</button>
+      </header>
+      <p class="cx-muted" id="cxAuthDesc">登录后可向选购助手提问，也能保存礼盒草稿。</p>
+      <div class="cx-auth-tabs" role="group" aria-label="账号操作">
+        <button class="cx-auth-tab active" data-tab="login" type="button" aria-pressed="true">登录</button>
+        <button class="cx-auth-tab" data-tab="register" type="button" aria-pressed="false">注册</button>
       </div>
       <form id="cxLoginForm">
         <div class="cx-field">
-          <label class="cx-label">账号</label>
-          <input class="cx-input" id="cxLoginUser" autocomplete="username" placeholder="2-20 位中文、字母或数字" />
+          <label class="cx-label" for="cxLoginUser">账号</label>
+          <input class="cx-input" id="cxLoginUser" name="username" autocomplete="username" required autofocus />
         </div>
         <div class="cx-field">
-          <label class="cx-label">密码</label>
-          <input class="cx-input" id="cxLoginPass" type="password" autocomplete="current-password" placeholder="至少 6 位" />
+          <label class="cx-label" for="cxLoginPass">密码</label>
+          <input class="cx-input" id="cxLoginPass" name="password" type="password" autocomplete="current-password" required />
         </div>
-        <div class="cx-form-error" id="cxLoginError"></div>
+        <div class="cx-form-error" id="cxLoginError" role="alert"></div>
         <button class="cx-btn primary block" id="cxLoginSubmit" type="submit">登录</button>
       </form>
       <form id="cxRegisterForm" hidden>
         <div class="cx-field">
-          <label class="cx-label">账号</label>
-          <input class="cx-input" id="cxRegUser" autocomplete="username" placeholder="2-20 位中文、字母或数字" />
+          <label class="cx-label" for="cxRegUser">账号</label>
+          <input class="cx-input" id="cxRegUser" name="username" autocomplete="username" placeholder="2–20 位，可用中文、字母、数字或下划线" minlength="2" maxlength="20" required />
         </div>
         <div class="cx-field">
-          <label class="cx-label">密码</label>
-          <input class="cx-input" id="cxRegPass" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+          <label class="cx-label" for="cxRegPass">密码</label>
+          <input class="cx-input" id="cxRegPass" name="password" type="password" autocomplete="new-password" placeholder="6–64 位" minlength="6" maxlength="64" required />
         </div>
         <div class="cx-field">
-          <label class="cx-label">确认密码</label>
-          <input class="cx-input" id="cxRegConfirm" type="password" autocomplete="new-password" />
+          <label class="cx-label" for="cxRegConfirm">确认密码</label>
+          <input class="cx-input" id="cxRegConfirm" name="confirm" type="password" autocomplete="new-password" required />
         </div>
-        <details class="cx-extra-actions">
-          <summary>留个联系方式（选填）</summary>
-          <div class="cx-field">
-            <label class="cx-label" for="cxRegPhone">手机号</label>
-            <input class="cx-input" id="cxRegPhone" inputmode="numeric" autocomplete="tel" />
-          </div>
-          <div class="cx-field">
-            <label class="cx-label" for="cxRegWechat">微信号</label>
-            <input class="cx-input" id="cxRegWechat" autocomplete="off" />
-          </div>
-          <p class="cx-muted">仅供店主联系你处理礼盒与订单。</p>
-        </details>
-        <div class="cx-form-error" id="cxRegError"></div>
+        <div class="cx-form-error" id="cxRegError" role="alert"></div>
         <button class="cx-btn primary block" id="cxRegSubmit" type="submit">注册并登录</button>
       </form>
-      <button class="cx-btn ghost block" id="cxLoginCancel" type="button" style="margin-top:10px">暂不登录</button>
     </div>`;
   document.body.appendChild(modal);
 
@@ -211,24 +203,31 @@ function buildLoginModal() {
   const authDesc = modal.querySelector("#cxAuthDesc");
 
   function setTab(tab) {
-    modal.querySelectorAll(".cx-auth-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
+    modal.querySelectorAll(".cx-auth-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+      btn.setAttribute("aria-pressed", String(btn.dataset.tab === tab));
+    });
     loginForm.hidden = tab !== "login";
     registerForm.hidden = tab !== "register";
-    authDesc.textContent = tab === "register" ? "取个账号名，朋友就知道礼盒是谁拼的。" : "登录后就能发布礼盒，给喜欢的搭配送一票。";
+    modal.querySelector("#cxAuthTitle").textContent = tab === "register" ? "注册天选铺子" : "登录天选铺子";
+    authDesc.textContent = tab === "register" ? "账号名会显示在你发布的礼盒上。" : "登录后可向选购助手提问，也能保存礼盒草稿。";
   }
 
   modal.querySelectorAll(".cx-auth-tab").forEach((btn) => {
     btn.addEventListener("click", () => setTab(btn.dataset.tab));
   });
 
-  function close(username) {
-    modal.hidden = true;
+  modal.addEventListener("close", () => {
+    loginForm.reset();
+    registerForm.reset();
+    setTab("login");
     const resolve = loginResolver;
     loginResolver = null;
-    if (resolve) resolve(username || null);
-  }
+    pendingLogin = null;
+    if (resolve) resolve(modal.returnValue || null);
+  });
 
-  modal.querySelector("#cxLoginCancel").addEventListener("click", () => close(null));
+  modal.querySelector("#cxLoginCancel").addEventListener("click", () => modal.close());
 
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -244,8 +243,7 @@ function buildLoginModal() {
     btn.disabled = true;
     try {
       await api.post("/api/login", { username, password });
-      close(username);
-      mountNav(document.body.dataset.page || "");
+      modal.close(username);
       toast(`欢迎回来，${username}`);
     } catch (error) {
       errorEl.textContent = error.message || "登录失败。";
@@ -260,8 +258,6 @@ function buildLoginModal() {
     const username = modal.querySelector("#cxRegUser").value.trim();
     const password = modal.querySelector("#cxRegPass").value;
     const confirm = modal.querySelector("#cxRegConfirm").value;
-    const phone = modal.querySelector("#cxRegPhone").value.trim();
-    const wechat = modal.querySelector("#cxRegWechat").value.trim();
     if (!username || !password) {
       errorEl.textContent = "请填写账号和密码。";
       return;
@@ -274,9 +270,8 @@ function buildLoginModal() {
     const btn = modal.querySelector("#cxRegSubmit");
     btn.disabled = true;
     try {
-      await api.post("/api/register", { username, password, phone, wechat });
-      close(username);
-      mountNav(document.body.dataset.page || "");
+      await api.post("/api/register", { username, password });
+      modal.close(username);
       toast(`注册成功，欢迎 ${username}`);
     } catch (error) {
       errorEl.textContent = error.message || "注册失败。";
@@ -288,15 +283,25 @@ function buildLoginModal() {
   return modal;
 }
 
-export function openLogin() {
-  return new Promise((resolve) => {
+export function openLogin(opener = document.activeElement) {
+  if (pendingLogin) return pendingLogin;
+  pendingLogin = new Promise((resolve) => {
     const modal = document.querySelector("#cxLoginModal") || buildLoginModal();
     loginResolver = resolve;
-    modal.hidden = false;
+    modal.returnValue = "";
     modal.querySelector("#cxLoginError").textContent = "";
     modal.querySelector("#cxRegError").textContent = "";
-    setTimeout(() => modal.querySelector("#cxLoginUser").focus(), 30);
+    modal.showModal();
+  }).then(async username => {
+    if (username) {
+      await mountNav(document.body.dataset.page || "");
+      if (opener?.id === "cxLoginBtn") document.querySelector("#cxNavName")?.focus({ preventScroll: true });
+    } else if (opener?.isConnected) {
+      opener.focus({ preventScroll: true });
+    }
+    return username;
   });
+  return pendingLogin;
 }
 
 /** 确保已登录：已登录返回用户名，否则弹登录框，登录后返回用户名，取消返回 null。 */
@@ -446,11 +451,12 @@ export async function mountNav(activePage) {
 
   const userBox = nav.querySelector("#cxNavUser");
   if (user) {
-    userBox.innerHTML = `<span>👋 ${escapeHtml(user)}</span><button class="cx-btn ghost small" id="cxLogoutBtn" type="button">退出</button>`;
+    const displayName = escapeHtml(user);
+    userBox.innerHTML = `<span id="cxNavName" tabindex="-1" title="${displayName}">${displayName}</span><button class="cx-btn ghost small" id="cxLogoutBtn" type="button">退出</button>`;
     userBox.querySelector("#cxLogoutBtn").addEventListener("click", logout);
-  } else if (activePage !== "shop") {
+  } else {
     userBox.innerHTML = `<button class="cx-btn primary small" id="cxLoginBtn" type="button">登录 / 注册</button>`;
-    userBox.querySelector("#cxLoginBtn").addEventListener("click", () => openLogin().then(() => mountNav(activePage)));
+    userBox.querySelector("#cxLoginBtn").addEventListener("click", event => openLogin(event.currentTarget));
   }
 }
 

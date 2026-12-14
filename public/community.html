@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="/assets/brand/tianxuan-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="逛天选铺子的食品酒饮，挑选商品，带着选购清单进店。" />
+    <meta name="description" content="天选铺子，给下课后的分享挑一份好物。看清口味、份量和价格，把喜欢的几样放进同一张选购清单。" />
     <title>天选铺子 · 逛店选购</title>
     <link rel="stylesheet" href="cx-community.css" />
     <link rel="stylesheet" href="cx-shop.css" />
@@ -15,18 +15,22 @@
       <section class="shop-hero" id="shopHero" data-flavor="puff" aria-labelledby="shopTitle">
         <div class="shop-spread">
           <div class="shop-story">
-            <p class="shop-maker">榴芒一刻 · 甜品精选</p>
-            <h1 id="shopTitle"><span id="heroLine1">咬开酥壳，</span><span id="heroLine2">遇见榴莲。</span></h1>
-            <p class="shop-hero-product" aria-live="polite"><span id="heroProductName">榴莲果肉泡芙</span><strong id="heroPrice"></strong></p>
-          </div>
-          <div class="shop-story-actions">
-            <button class="shop-button shop-hero-buy" id="heroBuy" disabled type="button">选购这款 <span aria-hidden="true">↗</span></button>
-            <button class="shop-play" id="heroPlay" type="button" aria-haspopup="dialog"><i aria-hidden="true">▶</i> 看 15 秒短片</button>
+            <p class="shop-maker">天选铺子的选品理念</p>
+            <h1 id="shopTitle"><span>下课了，</span><span>一起开盒。</span></h1>
+            <p class="shop-manifesto">挑零食，先想想和谁一起吃。看清份量和价格，给宿舍分一盒，也给想见的朋友留一份。</p>
+            <div class="shop-story-actions">
+              <a class="shop-browse" href="#products">逛店选购 <span aria-hidden="true">↓</span></a>
+              <button class="shop-play" id="heroPlay" type="button" aria-haspopup="dialog"><i aria-hidden="true">▶</i> 看 15 秒短片</button>
+            </div>
           </div>
           <div class="shop-art">
             <button class="shop-poster" id="heroPoster" type="button" aria-label="选购当前展示的甜品" disabled>
               <span class="shop-lens"><img id="heroImage" fetchpriority="high" width="800" height="800" src="/images/products/5034828_榴芒一刻-首创冷热双吃榴莲果肉泡芙.jpg" alt="榴莲果肉泡芙的酥壳和夹心" /></span>
             </button>
+            <div class="shop-print-caption">
+              <div aria-live="polite"><p class="shop-feature-maker" id="heroBrand">榴芒一刻</p><h2 id="heroProductName">榴莲果肉泡芙</h2><span id="heroPack"></span></div>
+              <button class="shop-hero-buy" id="heroBuy" type="button" aria-label="选购当前商品" disabled><strong id="heroPrice"></strong><span>选购这款 ↗</span></button>
+            </div>
           </div>
         </div>
         <div class="shop-feature-foot">
@@ -35,7 +39,7 @@
             <button data-feature-id="5034906" type="button" aria-pressed="false" disabled><i aria-hidden="true"></i>榴莲芝士酥</button>
             <button data-feature-id="5034829" type="button" aria-pressed="false" disabled><i aria-hidden="true"></i>可丽饼冰淇淋</button>
           </div>
-          <a class="shop-catalog-link" href="#products">逛全部商品 <span aria-hidden="true">↓</span></a>
+          <span class="shop-feature-legend">切换本期主打甜品</span>
         </div>
       </section>
       <dialog id="heroFilm" class="shop-film" aria-label="天选铺子商品短片">
@@ -45,9 +49,15 @@
         </video>
       </dialog>
 
+      <section class="shop-occasions" aria-labelledby="sceneTitle">
+        <h2 id="sceneTitle">今天和谁分享？</h2>
+        <a href="index.html?q=宿舍四个人分着吃，总预算50元，有什么零食可以选？"><span><strong>跟室友分一盒</strong><small>四个人 · 预算 50 元</small></span><span class="shop-scene-go" aria-hidden="true">↗</span></a>
+        <a href="index.html?q=想带一份80元以内的伴手礼去见朋友，有哪些适合拎走的礼盒？"><span><strong>带份礼物去见朋友</strong><small>伴手礼 · 预算 80 元</small></span><span class="shop-scene-go" aria-hidden="true">↗</span></a>
+      </section>
+
       <section class="shop-catalog" id="products" aria-labelledby="catalogTitle">
         <div class="shop-section-head">
-          <div class="shop-catalog-heading"><h2 id="catalogTitle">店里有什么</h2><button class="shop-text-button" id="shopEnter" type="button" disabled>微信店铺入口 ↗</button></div>
+          <div class="shop-catalog-heading"><h2 id="catalogTitle">店铺货架</h2><button class="shop-text-button" id="shopEnter" type="button" disabled>微信店铺入口 ↗</button></div>
           <div class="shop-tools">
             <input class="cx-input" type="search" id="shopSearch" aria-label="搜索全部商品" placeholder="搜索商品、品牌" />
             <select class="cx-select" id="shopCategory" aria-label="商品分类">
