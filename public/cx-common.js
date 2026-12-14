@@ -182,7 +182,7 @@ function buildLoginModal() {
       <form id="cxRegisterForm" hidden>
         <div class="cx-field">
           <label class="cx-label" for="cxRegUser">账号</label>
-          <input class="cx-input" id="cxRegUser" name="username" autocomplete="username" placeholder="2–20 位，可用中文、字母、数字或下划线" minlength="2" maxlength="20" required />
+          <input class="cx-input" id="cxRegUser" name="username" autocomplete="username" placeholder="2–20 位，例如小栗同学" minlength="2" maxlength="20" required />
         </div>
         <div class="cx-field">
           <label class="cx-label" for="cxRegPass">密码</label>
@@ -217,17 +217,22 @@ function buildLoginModal() {
     btn.addEventListener("click", () => setTab(btn.dataset.tab));
   });
 
-  modal.addEventListener("close", () => {
+  function close(username = null) {
+    modal.close();
     loginForm.reset();
     registerForm.reset();
     setTab("login");
     const resolve = loginResolver;
     loginResolver = null;
     pendingLogin = null;
-    if (resolve) resolve(modal.returnValue || null);
+    if (resolve) resolve(username);
+  }
+  modal.addEventListener("cancel", event => {
+    event.preventDefault();
+    close();
   });
 
-  modal.querySelector("#cxLoginCancel").addEventListener("click", () => modal.close());
+  modal.querySelector("#cxLoginCancel").addEventListener("click", () => close());
 
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -243,7 +248,7 @@ function buildLoginModal() {
     btn.disabled = true;
     try {
       await api.post("/api/login", { username, password });
-      modal.close(username);
+      close(username);
       toast(`欢迎回来，${username}`);
     } catch (error) {
       errorEl.textContent = error.message || "登录失败。";
@@ -271,7 +276,7 @@ function buildLoginModal() {
     btn.disabled = true;
     try {
       await api.post("/api/register", { username, password });
-      modal.close(username);
+      close(username);
       toast(`注册成功，欢迎 ${username}`);
     } catch (error) {
       errorEl.textContent = error.message || "注册失败。";
@@ -288,7 +293,6 @@ export function openLogin(opener = document.activeElement) {
   pendingLogin = new Promise((resolve) => {
     const modal = document.querySelector("#cxLoginModal") || buildLoginModal();
     loginResolver = resolve;
-    modal.returnValue = "";
     modal.querySelector("#cxLoginError").textContent = "";
     modal.querySelector("#cxRegError").textContent = "";
     modal.showModal();
