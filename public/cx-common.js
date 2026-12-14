@@ -406,7 +406,7 @@ export async function mountNav(activePage) {
   nav.innerHTML = `
     <div class="cx-wrap cx-nav-inner">
       <a class="cx-brand" href="community.html">
-        <span class="cx-logo" aria-hidden="true">🛍️</span>天选铺子
+        <img class="cx-logo" src="/assets/brand/tianxuan-icon.png" alt="" width="36" height="36">天选铺子
       </a>
       <div class="cx-nav-links">
         ${links.map(

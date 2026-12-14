@@ -207,23 +207,9 @@ textarea {
 }
 
 .agent-mark {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
+  display: block;
   flex: 0 0 auto;
-  border-radius: 18px;
-  background:
-    linear-gradient(145deg, rgba(22, 160, 133, 0.95), rgba(232, 93, 117, 0.78)),
-    #16a085;
-  box-shadow: 0 14px 32px rgba(22, 160, 133, 0.28);
-}
-
-.agent-mark span {
-  font-size: 26px;
-  line-height: 1;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-  animation: breathe 2.7s ease-in-out infinite;
+  mix-blend-mode: multiply;
 }
 
 .eyebrow {
@@ -813,16 +799,6 @@ textarea:disabled {
   margin-bottom: 20px;
 }
 
-.login-brand .agent-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: 22px;
-}
-
-.login-brand .agent-mark span {
-  font-size: 34px;
-}
-
 .login-card h1 {
   margin: 0 0 6px;
   font-size: 28px;
@@ -1048,16 +1024,6 @@ textarea:disabled {
   color: var(--rose);
   font-size: 13px;
   font-weight: 800;
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.88);
-  }
 }
 
 @keyframes messageIn {
@@ -1306,11 +1272,6 @@ textarea:disabled {
   .agent-mark {
     width: 44px;
     height: 44px;
-    border-radius: 15px;
-  }
-
-  .agent-mark span {
-    font-size: 22px;
   }
 
   .status-pill {

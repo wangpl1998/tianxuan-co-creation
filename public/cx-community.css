@@ -78,7 +78,7 @@ img {
 
 .cx-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   font-weight: 700;
   font-size: 18px;
@@ -92,7 +92,9 @@ img {
 }
 
 .cx-brand .cx-logo {
-  font-size: 20px;
+  display: block;
+  flex: none;
+  mix-blend-mode: multiply;
 }
 
 .cx-nav-links {
