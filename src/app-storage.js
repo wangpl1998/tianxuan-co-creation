@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // 应用数据存储层：配置了 DATABASE_URL 就写 Postgres，否则退回本地 JSON 文件。
@@ -8,12 +8,51 @@ import path from "node:path";
 const TABLE = "app_state";
 
 function createFileStorage(dataDir) {
+  let pendingSignal = Promise.resolve();
   return {
     kind: "file",
-    async read(name) {
+    async addDayFlag(name, key) {
+      const next = pendingSignal.then(async () => {
+        const file = path.join(dataDir, name + ".json");
+        let flags = {};
+        try {
+          flags = JSON.parse(await readFile(file, "utf8"));
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+        if (!flags || typeof flags !== "object" || Array.isArray(flags)) throw new Error("日期行为文档格式无效");
+        if (Object.hasOwn(flags, key)) {
+          if (flags[key] !== true) throw new Error("日期行为标志无效");
+          return;
+        }
+        flags[key] = true;
+        await this.write(name, flags);
+      });
+      pendingSignal = next.catch(() => {});
+      return next;
+    },
+    async readDays(first, last) {
+      await pendingSignal;
+      let files;
       try {
-        return JSON.parse(await readFile(path.join(dataDir, `${name}.json`), "utf8"));
-      } catch {
+        files = await readdir(dataDir);
+      } catch (error) {
+        if (error.code === "ENOENT") return [];
+        throw error;
+      }
+      const names = files.filter(file => file.endsWith(".json"))
+        .map(file => file.slice(0, -5)).filter(name => name >= first && name <= last);
+      return Promise.all(names.map(async name => ({
+        name, doc: JSON.parse(await readFile(path.join(dataDir, name + ".json"), "utf8"))
+      })));
+    },
+    async read(name, { strict = false } = {}) {
+      try {
+        const doc = JSON.parse(await readFile(path.join(dataDir, `${name}.json`), "utf8"));
+        if (strict && (!doc || typeof doc !== "object" || Array.isArray(doc))) throw new Error("数据文档格式无效");
+        return doc;
+      } catch (error) {
+        if (strict && error.code !== "ENOENT") throw error;
         return null;
       }
     },
@@ -64,6 +103,18 @@ function createPostgresStorage(connectionString) {
 
   return {
     kind: "postgres",
+    async addDayFlag(name, key) {
+      const db = await pool();
+      await db.query(
+        `insert into ${TABLE} (name, doc) values ($1, jsonb_build_object($2::text, true))
+         on conflict (name) do update set doc = ${TABLE}.doc || excluded.doc, updated_at = now()
+         where not (${TABLE}.doc ? $2::text)`, [name, key]
+      );
+    },
+    async readDays(first, last) {
+      const db = await pool();
+      return (await db.query(`select name, doc from ${TABLE} where name between $1 and $2`, [first, last])).rows;
+    },
     async read(name) {
       const db = await pool();
       const result = await db.query(`select doc from ${TABLE} where name = $1`, [name]);

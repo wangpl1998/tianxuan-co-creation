@@ -14,7 +14,9 @@ import { createRateLimiter } from "./src/rate-limiter.js";
 import { normalizeClientLogEvent } from "./src/log-events.js";
 import { hashPassword, verifyPassword } from "./src/password.js";
 import { createCommunityStore, STYLE_META } from "./src/community-store.js";
+import { buildAudienceReport } from "./src/audience.js";
 import { createAppStorage } from "./src/app-storage.js";
+import { loadShopSignals, recordShopSignal } from "./src/shop-signals.js";
 import { generateGiftBoxCopy, analyzeWorkFeedback } from "./src/giftbox-core.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +37,9 @@ if (process.env.RENDER === "true" && !process.env.DATABASE_URL?.trim()) {
   throw new Error("Render 缺少 DATABASE_URL，无法使用店铺的持久数据库。");
 }
 const storage = createAppStorage({ dataDir: DATA_DIR });
+function readShopSignals(days, now) {
+  return loadShopSignals(storage, days, now);
+}
 const products = JSON.parse(await readFile(PRODUCTS_PATH, "utf8"));
 const purchaseChannels = JSON.parse(await readFile(path.join(PUBLIC_DIR, "data", "purchase-channels.json"), "utf8"));
 function purchaseUrl(value) {
@@ -365,6 +370,9 @@ async function handleRecommendStream(req, res, user = null) {
       return;
     }
 
+    if (user) {
+      recordShopSignal(storage, user, "ask").catch(() => console.warn("[分析] 选购咨询信号保存失败。"));
+    }
     res.writeHead(200, sseHeaders());
     const stream = await createRecommendationStream({
       message,
@@ -1298,6 +1306,43 @@ const server = createServer(async (req, res) => {
     if (!auth.ok) return;
     await handleFeedback(req, res, auth.user?.username || null);
     return;
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/shop/signal") {
+    const account = await getAuthPayload(req);
+    if (!account?.username) return sendJson(res, 200, { recorded: false });
+    const body = await readBody(req).catch(() => null);
+    if (!["list", "shop"].includes(body?.action)) return sendJson(res, 400, { error: "未知的选购行为。" });
+    try {
+      await recordShopSignal(storage, account.username, body.action);
+      return sendJson(res, 200, { recorded: true });
+    } catch {
+      return sendJson(res, 503, { error: "选购行为暂未记录。" });
+    }
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/admin/audience") {
+    res.setHeader("cache-control", "private, no-store");
+    if (!adminGuard(req, res)) return;
+    const window = url.searchParams.get("days") ?? "30";
+    if (!["7", "30", "90"].includes(window)) {
+      return sendJson(res, 400, { ok: false, error: "统计周期可以选择 7、30 或 90 天。" });
+    }
+    const days = Number(window);
+    const now = Date.now();
+    try {
+      const [accounts, community, shopDays] = await Promise.all([
+        storage.read("users", { strict: true }), storage.read("community", { strict: true }), readShopSignals(days, now)
+      ]);
+      if (accounts !== null && !Array.isArray(accounts?.users)) throw new Error("用户文档格式无效");
+      const users = accounts?.users || [];
+      const report = buildAudienceReport({ users, community, shopDays, days, now });
+      const dataSource = storage.kind === "postgres" ? "店铺数据库" : "本机文件数据";
+      return sendJson(res, 200, { ok: true, dataSource, ...report });
+    } catch (error) {
+      console.error("[audience] 读取用户分析失败", error.name);
+      return sendJson(res, 503, { ok: false, error: "暂时无法读取用户分析数据，请稍后刷新。" });
+    }
   }
 
   if (req.method === "GET" && url.pathname === "/api/admin/users") {

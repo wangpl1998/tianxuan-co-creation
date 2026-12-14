@@ -1,8 +1,11 @@
+import { loadAudience } from "./audience.js";
+
 // ---- 通用 ------------------------------------------------------------------
 const statusText = document.querySelector("#statusText");
 const countText = document.querySelector("#countText");
 const tabs = [...document.querySelectorAll(".admin-tab")];
 const views = {
+  audience: document.querySelector("#viewAudience"),
   users: document.querySelector("#viewUsers"),
   logs: document.querySelector("#viewLogs"),
   kv: document.querySelector("#viewKv")
@@ -31,7 +34,8 @@ const emptyState = document.querySelector("#emptyState");
 const loadMoreButton = document.querySelector("#loadMoreButton");
 const selectAllBox = document.querySelector("#selectAllBox");
 
-let currentView = "users";
+let currentView = "audience";
+let localLoaded = false;
 let keys = [];
 let cursor = "";
 let listComplete = true;
@@ -61,17 +65,27 @@ function timeText(value) {
 async function checkAuth() {
   const response = await fetch("/api/admin/check");
   if (response.ok) return true;
-  setStatus("未登录管理员账号。请返回聊天页右上角“⚙️ 管理”入口登录。");
+  document.querySelector("#adminSignIn").hidden = false;
+  setStatus(response.status === 403 ? "尚未配置店主账号。" : "请使用店主账号登录，查看用户分析。");
   return false;
 }
 
 // ---- 视图切换 --------------------------------------------------------------
 function switchView(view) {
   currentView = view;
-  tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.view === view));
+  tabs.forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.view === view);
+    tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+  });
   for (const [key, el] of Object.entries(views)) {
     el.classList.toggle("hidden-view", key !== view);
   }
+  const legacyView = view === "users" || view === "logs";
+  document.querySelector("#legacyStats").hidden = !legacyView;
+  document.querySelector("#adminStatus").hidden = view === "audience";
+  countText.textContent = "";
+  if (view === "audience") loadAudience();
+  if (legacyView && !localLoaded) loadLocal();
   if (view === "kv" && !kvLoaded) loadKeys();
 }
 
@@ -136,6 +150,7 @@ async function loadLocal() {
     renderStats(logsData.stats || {});
     renderUsers(usersData.users || []);
     renderLogs(logsData.entries || []);
+    localLoaded = true;
     setStatus(`数据已更新 · ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`);
   } catch (error) {
     setStatus(error.message || "加载失败");
@@ -145,6 +160,8 @@ async function loadLocal() {
 refreshLocalButton.addEventListener("click", () => {
   if (currentView === "kv") {
     loadKeys();
+  } else if (currentView === "audience") {
+    loadAudience(true);
   } else {
     loadLocal();
   }
@@ -331,8 +348,8 @@ deletePrefixButton.addEventListener("click", () => {
 // ---- Init ------------------------------------------------------------------
 async function init() {
   if (!(await checkAuth())) return;
-  switchView("users");
-  await loadLocal();
+  document.querySelector(".admin-tabs").hidden = false;
+  switchView("audience");
 }
 
-init();
+init().catch(() => setStatus("未能连接后台，请刷新页面重试。"));

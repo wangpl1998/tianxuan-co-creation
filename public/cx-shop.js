@@ -1,4 +1,4 @@
-import { api, escapeHtml, money, mountNav, openShopPurchase } from "./cx-common.js";
+import { api, escapeHtml, money, mountNav, openShopPurchase, recordShopAction } from "./cx-common.js";
 
 const productsEl = document.querySelector("#shopProducts");
 const searchEl = document.querySelector("#shopSearch");
@@ -160,7 +160,10 @@ function renderSelection() {
 
 function toggleSelection(id) {
   if (selected.has(id)) selected.delete(id);
-  else selected.add(id);
+  else {
+    selected.add(id);
+    recordShopAction("list");
+  }
   try {
     sessionStorage.setItem(selectionKey, JSON.stringify([...selected]));
   } catch { /* 清单在当前页仍可使用。 */ }

@@ -1,0 +1,71 @@
+[hidden], .admin-view.hidden-view { display: none !important; }
+.admin-shell { width: min(1160px, calc(100% - 40px)); }
+.admin-header h1 { color: #173f36; }
+.admin-header a, #adminSignIn { color: #196350; }
+.admin-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px; margin: 16px 0 24px; background: white; border: 1px solid #d6e1da; border-radius: 12px; }
+.admin-tab, .admin-refresh { width: auto; border: none; background: transparent; }
+.admin-tab.active { background: #184d40; color: #fff; font-weight: 700; }
+.admin-refresh { margin-left: auto; color: #275d4e; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.stat-card { background: #fff; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.stat-card strong { font-size: 22px; margin-left: 8px; }
+.stat-card p { margin: 4px 0 0; color: var(--muted); }
+#viewAudience { color: #17372f; }
+.aud-heading, .aud-controls, .aud-filters, .aud-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.aud-heading { justify-content: space-between; margin-bottom: 16px; }
+.aud-heading h2 { margin: 0; font-size: clamp(25px, 3vw, 36px); letter-spacing: -.025em; }
+.aud-heading p, .aud-caption, .aud-filters label span, .aud-controls label span { color: #52685e; }
+.aud-heading p { margin: 7px 0 0; font-size: 14px; }
+.aud-controls label, .aud-filters label { min-width: 0; }
+.aud-controls { align-items: end; }
+.aud-controls select, .aud-filters select { min-width: 115px; }
+.aud-primary { background: #174d3e; color: white; border-color: #174d3e; font-weight: 700; }
+#audStatus { font-size: 14px; color: #375d4f; }
+#audStatus:empty { display: none; }
+.aud-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.aud-kpis article { display: grid; align-content: start; gap: 6px; padding: 18px 22px; background: white; border: 1px solid #d8e3dc; border-radius: 12px; }
+.aud-kpis span { color: #405c50; }
+.aud-kpis strong { font-size: clamp(28px, 3.3vw, 43px); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.aud-kpis small { color: #5c6e65; }
+.aud-insight { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #e3efe7; border-left: 4px solid #297052; padding: 18px 24px; margin: 16px 0; border-radius: 0 12px 12px 0; }
+.aud-insight div { flex: 1; }
+.aud-insight span { font-size: 13px; color: #355e4b; font-weight: 700; }
+.aud-insight h3 { margin: 4px 0 0; font-size: 20px; }
+.aud-insight p { flex: 1.2; font-size: 14px; line-height: 1.65; margin: 0; }
+.aud-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.aud-chart, .aud-panel { min-width: 0; background: white; border: 1px solid #d8e3dc; border-radius: 12px; }
+.aud-chart { overflow: hidden; display: flex; flex-direction: column; }
+.aud-chart:last-child { grid-column: 1 / -1; }
+.aud-chart footer { margin-top: auto; padding: 2px 18px 14px; text-align: right; }
+.aud-chart button, .aud-pages button { font-size: 13px; min-height: 33px; color: #265b4c; }
+.aud-panel { margin-top: 16px; padding: 22px; }
+.aud-panel h3 { margin: 0; font-size: 21px; }
+.aud-caption { font-size: 14px; margin: 6px 0 12px; }
+.aud-scroll { overflow-x: auto; }
+.aud-panel table { min-width: 530px; }
+.aud-panel table th { color: #465e51; font-weight: 650; }
+.aud-panel table td { font-size: 14px; vertical-align: middle; }
+.aud-panel table thead { background: #f3f6f3; }
+.aud-members { min-width: 710px !important; }
+.aud-members td:first-child { overflow-wrap: anywhere; }
+.aud-rules th:first-child, .aud-rules td:nth-child(2) { white-space: nowrap; }
+.aud-rules td:first-child button { text-align: left; padding: 2px 8px; white-space: nowrap; border-color: #c4d8c9; color: #215a46; min-height: 32px; }
+.aud-filters { margin: 13px 0; }
+.aud-pages { justify-content: flex-end; margin-top: 12px; }
+.aud-pages span { margin-right: auto; font-size: 13px; color: #54695c; }
+.aud-method summary { cursor: pointer; font-weight: 700; }
+.aud-method dt { margin-top: 12px; font-weight: 700; }
+.aud-method dd { margin: 4px 0 0; color: #486052; line-height: 1.65; font-size: 14px; }
+@media (max-width: 760px) {
+  .admin-shell { width: calc(100% - 24px); }
+  .admin-tabs, .aud-filters, .aud-pages { gap: 6px; }
+  .admin-tabs button, #viewAudience button, #viewAudience label { width: auto; }
+  .admin-tab, .admin-refresh { padding: 0 10px; }
+  .aud-kpis, .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aud-kpis { gap: 8px; }
+  .aud-kpis article, .aud-panel { padding: 14px; }
+  .aud-insight { display: block; padding: 14px; }
+  .aud-insight p { margin-top: 6px; }
+  .aud-charts { grid-template-columns: minmax(0, 1fr); }
+  .aud-filters input { max-width: 100%; width: 150px; }
+}

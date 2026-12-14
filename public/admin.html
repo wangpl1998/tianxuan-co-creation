@@ -5,19 +5,20 @@
     <link rel="icon" type="image/png" href="/assets/brand/tianxuan-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>数据后台 · 天选铺子</title>
-    <link rel="stylesheet" href="/admin.css?v=20261205-auth" />
+    <link rel="stylesheet" href="/admin.css" />
+    <link rel="stylesheet" href="/audience.css" />
   </head>
   <body>
     <main class="admin-shell">
       <header class="admin-header">
         <div>
           <p>天选铺子 · 运营后台</p>
-          <h1>📊 数据后台</h1>
+          <h1>数据后台</h1>
         </div>
-        <a href="/">← 返回聊天</a>
+        <a href="/">返回店铺 ↗</a>
       </header>
 
-      <section class="stat-grid" aria-label="数据概览">
+      <section class="stat-grid" id="legacyStats" aria-label="数据概览" hidden>
         <article class="stat-card">
           <span class="stat-icon" aria-hidden="true">👥</span>
           <strong id="statUsers">–</strong>
@@ -40,19 +41,70 @@
         </article>
       </section>
 
-      <section class="summary">
-        <strong id="statusText">正在检查登录状态...</strong>
+      <section class="summary" id="adminStatus">
+        <strong id="statusText" role="status">正在检查登录状态…</strong>
+        <a id="adminSignIn" href="/owner.html?next=analytics" hidden>店主登录 →</a>
         <span id="countText"></span>
       </section>
 
-      <section class="admin-tabs" aria-label="数据分类">
-        <button type="button" class="admin-tab active" data-view="users">👥 注册用户</button>
+      <section class="admin-tabs" aria-label="数据分类" hidden>
+        <button type="button" class="admin-tab active" data-view="audience">用户分析</button>
+        <button type="button" class="admin-tab" data-view="users">👥 注册用户</button>
         <button type="button" class="admin-tab" data-view="logs">💬 对话记录</button>
         <button type="button" class="admin-tab" data-view="kv">🗂️ KV 日志（线上）</button>
         <button type="button" id="refreshLocalButton" class="admin-refresh">🔄 刷新</button>
       </section>
 
-      <div id="viewUsers" class="admin-view">
+      <div id="viewAudience" class="admin-view hidden-view">
+        <section class="aud-heading">
+          <div><h2>用户分群与行为分析</h2><p id="audPeriod">按北京时间统计已注册用户的站内行为</p></div>
+          <div class="aud-controls">
+            <label><span>分析周期</span>
+              <select id="audDays"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+            </label>
+            <button id="audExport" class="aud-primary" type="button" disabled>下载整份图表 PNG</button>
+          </div>
+        </section>
+        <p id="audStatus" role="status" aria-live="polite"></p>
+        <div id="audResults" hidden>
+          <section id="audKpis" class="aud-kpis" aria-label="本期指标"></section>
+          <section class="aud-insight" aria-labelledby="audInsightTitle">
+            <div><span>店主观察</span><h3 id="audInsightTitle"></h3></div>
+            <p id="audInsightBody"></p>
+          </section>
+          <div class="aud-charts" id="audCharts"></div>
+          <section class="aud-panel">
+            <h3>新、老用户的参与有何差异？</h3>
+            <p class="aud-caption">以各组注册人数为分母。并排查看参与率和意向率，选择下一次内容测试的受众。</p>
+            <div class="aud-scroll"><table><thead><tr><th>按注册时间</th><th>样本人数</th><th>有参与 / 参与率</th><th>有意向 / 意向率</th></tr></thead><tbody id="audCohorts"></tbody></table></div>
+          </section>
+          <section class="aud-panel">
+            <h3>每一群，可以怎样经营？</h3>
+            <p class="aud-caption">按表格从上到下判断，每位用户归入首个符合条件的群体。点选群名可查看成员。</p>
+            <div class="aud-scroll"><table class="aud-rules"><thead><tr><th>用户群</th><th>人数 / 占比</th><th>判定依据</th><th>可尝试的运营动作</th></tr></thead><tbody id="audRules"></tbody></table></div>
+          </section>
+          <section class="aud-panel" id="audMemberPanel">
+            <h3>查看分群成员</h3>
+            <div class="aud-filters">
+              <label><span>用户群</span><select id="audSegment"></select></label>
+              <label><span>查找账号</span><input id="audSearch" type="search" placeholder="输入账号关键词" maxlength="80"></label>
+            </div>
+            <div class="aud-scroll"><table class="aud-members"><thead><tr><th>账号</th><th>本期所属群体</th><th>注册日期</th><th>本期最近参与</th><th>参与天数</th><th>观察到的行为</th></tr></thead><tbody id="audMembers"></tbody></table></div>
+            <div class="aud-pages"><span id="audMemberCount" aria-live="polite"></span><button type="button" id="audPrev">上一页</button><button type="button" id="audNext">下一页</button></div>
+          </section>
+          <details class="aud-panel aud-method">
+            <summary>课程依据与统计口径</summary>
+            <dl>
+              <dt>市场细分 · 第 3 章，第 11、24 页</dt><dd>用可衡量的行为划分客群，按购买准备度决定先服务谁；人数和判定规则可以逐群核对。</dd>
+              <dt>顾客关系 · 第 6 章，第 20、31 页</dt><dd>用咨询、参与共创、表达意向等信号观察当前关系。用户可以直接表现出意向，也可以在不同周期进入不同群体。</dd>
+              <dt>顾客体验 · 第 4 章，第 34 页</dt><dd>为每群设计一个使用场景和一个可验证的动作。例如为新注册用户提供首次选购指引，再看后续周期的参与人数。</dd>
+              <dt>数据范围</dt><dd id="audScope"></dd>
+            </dl>
+          </details>
+        </div>
+      </div>
+
+      <div id="viewUsers" class="admin-view hidden-view">
         <section class="table-wrap">
           <table>
             <thead>
@@ -133,6 +185,6 @@
       </div>
     </main>
 
-    <script type="module" src="/admin.js?v=20261205-auth"></script>
+    <script type="module" src="/admin.js"></script>
   </body>
 </html>

@@ -322,7 +322,15 @@ function purchaseHref(value) {
   }
 }
 
+export function recordShopAction(action) {
+  fetch("/api/shop/signal", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action }), keepalive: true
+  }).catch(() => {});
+}
+
 export function openShopPurchase(items, shop = {}) {
+  recordShopAction("shop");
   const single = items.length === 1 ? items[0] : null;
   const productUrl = purchaseHref(single?.purchaseUrl);
   if (productUrl && (single.qty || 1) === 1) {
