@@ -13,9 +13,10 @@
       <div class="cx-section-head" style="padding-top:20px;margin-bottom:0">
         <div>
           <h2 class="cx-section-title" id="cxBoxTitle">礼盒购买清单</h2>
-          <p class="cx-section-desc" id="cxBoxDesc">用微信「扫一扫」下方二维码，即可分别购买清单里的每一件商品。</p>
+          <p class="cx-section-desc" id="cxBoxDesc">把商品和数量一起带到微信，到店里按清单选购。</p>
         </div>
         <div class="cx-box-actions">
+          <button class="cx-btn primary small" id="cxBuySelection" type="button" disabled>带清单进店</button>
           <button class="cx-btn ghost small" id="cxPrint" type="button">🖨 打印 / 存为图片</button>
           <button class="cx-btn ghost small" id="cxCopyLink" type="button">🔗 复制清单链接</button>
         </div>
@@ -26,7 +27,7 @@
 
       <div class="cx-panel cx-box-share" style="margin-top:16px">
         <h3 class="cx-panel-title">把这份清单分享给朋友</h3>
-        <p class="cx-muted" style="margin-top:0">对方扫码打开后，同样能逐个扫码下单。</p>
+        <p class="cx-muted" style="margin-top:0">朋友扫码或打开链接，就能查看同一份清单。</p>
         <img id="cxBoxQr" alt="购买清单二维码" style="width:150px;height:150px;border:1px solid var(--line);border-radius:12px" />
         <input class="cx-input" id="cxBoxLink" readonly style="margin-top:10px" />
       </div>

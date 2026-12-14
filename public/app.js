@@ -1,40 +1,5 @@
 // ---- Auth（使用共创社统一登录）------------------------------------------------
-import { currentUser, openLogin, mountNav } from "./cx-common.js";
-
-const userBadge = document.querySelector("#userBadge");
-const appShell = document.querySelector("#appShell");
-
-let isAuthenticated = false;
-
-async function checkAuth() {
-  return await currentUser();
-}
-
-async function showLogin() {
-  isAuthenticated = false;
-  appShell.style.display = "none";
-  recPanel.classList.remove("open");
-  recBackdrop.classList.remove("open");
-  try {
-    await openLogin();
-    const user = await currentUser();
-    if (user) {
-      hideLogin(user);
-      boot();
-    }
-  } catch {
-    // 用户关闭了登录弹窗
-  }
-}
-
-function hideLogin(username = "") {
-  isAuthenticated = true;
-  if (userBadge) {
-    userBadge.textContent = username ? `👋 ${username}` : "";
-    userBadge.hidden = !username;
-  }
-  appShell.style.display = "";
-}
+import { ensureLogin, mountNav } from "./cx-common.js";
 
 // ---- App -----------------------------------------------------------------
 const messagesEl = document.querySelector("#messages");
@@ -192,10 +157,11 @@ function toggleRecPanel() {
 }
 
 function boot() {
+  input.value = new URLSearchParams(location.search).get("q")?.trim() || "";
   showPrivacyNotice();
   addMessage({
     role: "agent",
-    text: "你好，我是店铺智能推荐助手 🛍️。你可以先聊需求、预算或场景；需要我推荐具体商品时，我会生成商品卡片和扫码入口。",
+    text: "想挑哪种好吃的？告诉我预算、喜欢的口味，或者你想送给谁。登录后就能发送，我会帮你从店里挑几款。",
     chips: starters
   });
   resizeInput();
@@ -493,7 +459,7 @@ function setRecommendationLoading() {
     <section class="recommendation-empty loading-card">
       <div class="mini-loader" aria-hidden="true"><span></span><span></span><span></span></div>
       <strong>正在挑选商品</strong>
-      <span>模型已决定生成推荐，商品卡片和二维码会在下方出现。</span>
+      <span>正在按你的需求查看店铺商品。</span>
     </section>
   `;
 }
@@ -627,8 +593,9 @@ async function requestRecommendationStream(message, history, handlers) {
   });
 
   if (response.status === 401) {
-    showLogin();
-    throw new Error("登录已过期，请重新登录。");
+    input.value = message;
+    resizeInput();
+    throw new Error("登录已过期，已保留你的问题。请再点发送并登录。");
   }
 
   if (!response.ok || !response.body) {
@@ -678,12 +645,17 @@ function resizeInput() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = input.value.trim();
-  if (!message || isSending || !isAuthenticated) return;
+  if (!message || isSending) return;
+  setSending(true);
+  if (!(await ensureLogin())) {
+    setSending(false);
+    input.focus();
+    return;
+  }
 
   addMessage({ role: "user", text: message });
   input.value = "";
   resizeInput();
-  setSending(true);
   activeResponseContext = null;
   feedbackWidget.hide();
   const stream = addStreamingMessage();
@@ -735,7 +707,7 @@ form.addEventListener("submit", async (event) => {
     stream.finish();
     rememberTurn(message, stream.getText());
   } catch (error) {
-    stream.setText(`${error.message} 你可以换一种说法再试一次，比如告诉我预算、送礼对象或想要的口味。`);
+    stream.setText(error.message || "暂时无法获取推荐，请稍后再试。");
     stream.finish();
     rememberTurn(message, stream.getText());
   } finally {
@@ -746,7 +718,7 @@ form.addEventListener("submit", async (event) => {
 
 input.addEventListener("input", resizeInput);
 input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
     form.requestSubmit();
   }
@@ -763,16 +735,5 @@ adminModal.addEventListener("click", (event) => {
 adminLoginForm.addEventListener("submit", handleAdminLogin);
 
 // ---- Init ----------------------------------------------------------------
-async function init() {
-  await mountNav("assistant");
-  appShell.style.display = "none";
-  const user = await checkAuth();
-  if (user) {
-    hideLogin(user);
-    boot();
-  } else {
-    await showLogin();
-  }
-}
-
-init();
+boot();
+mountNav("assistant");

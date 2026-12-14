@@ -2,10 +2,13 @@
 // 供 community / studio / work / mine / owner 五个页面共用。
 
 const PAGE_LABELS = [
-  { key: "square", href: "community.html", label: "共创广场" },
-  { key: "studio", href: "studio.html", label: "设计我的礼盒" },
-  { key: "mine", href: "mine.html", label: "我的作品" },
-  { key: "assistant", href: "index.html", label: "导购助手" }
+  { key: "shop", href: "community.html", label: "店铺首页" },
+  { key: "catalog", href: "community.html#products", label: "选购商品" },
+  { key: "assistant", href: "index.html", label: "选购助手" }
+];
+const GIFT_LABELS = [
+  { key: "square", href: "gift-square.html", label: "礼盒广场" },
+  { key: "mine", href: "mine.html", label: "我的礼盒" }
 ];
 
 async function request(url, options = {}) {
@@ -154,7 +157,7 @@ function buildLoginModal() {
   modal.innerHTML = `
     <div class="cx-modal-card">
       <h3>登录天选共创社</h3>
-      <p class="cx-muted" id="cxAuthDesc">登录后即可设计礼盒、参与共创。</p>
+      <p class="cx-muted" id="cxAuthDesc">登录后就能发布礼盒，给喜欢的搭配送一票。</p>
       <div class="cx-auth-tabs">
         <button class="cx-auth-tab active" data-tab="login" type="button">登录</button>
         <button class="cx-auth-tab" data-tab="register" type="button">注册</button>
@@ -184,15 +187,18 @@ function buildLoginModal() {
           <label class="cx-label">确认密码</label>
           <input class="cx-input" id="cxRegConfirm" type="password" autocomplete="new-password" />
         </div>
-        <div class="cx-field">
-          <label class="cx-label">手机号（选填）</label>
-          <input class="cx-input" id="cxRegPhone" inputmode="numeric" autocomplete="tel" placeholder="店主联系你时使用，可留空" />
-        </div>
-        <div class="cx-field">
-          <label class="cx-label">微信号（选填）</label>
-          <input class="cx-input" id="cxRegWechat" placeholder="方便加群或对接，可留空" />
-        </div>
-        <p class="cx-muted" style="margin:0 0 10px">手机号与微信号仅用于天选铺子联系你处理礼盒与订单，不会对外公开；不填也能正常参与共创。</p>
+        <details class="cx-extra-actions">
+          <summary>留个联系方式（选填）</summary>
+          <div class="cx-field">
+            <label class="cx-label" for="cxRegPhone">手机号</label>
+            <input class="cx-input" id="cxRegPhone" inputmode="numeric" autocomplete="tel" />
+          </div>
+          <div class="cx-field">
+            <label class="cx-label" for="cxRegWechat">微信号</label>
+            <input class="cx-input" id="cxRegWechat" autocomplete="off" />
+          </div>
+          <p class="cx-muted">仅供店主联系你处理礼盒与订单。</p>
+        </details>
         <div class="cx-form-error" id="cxRegError"></div>
         <button class="cx-btn primary block" id="cxRegSubmit" type="submit">注册并登录</button>
       </form>
@@ -208,7 +214,7 @@ function buildLoginModal() {
     modal.querySelectorAll(".cx-auth-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
     loginForm.hidden = tab !== "login";
     registerForm.hidden = tab !== "register";
-    authDesc.textContent = tab === "register" ? "创建一个账号，开启礼盒共创。" : "登录后即可设计礼盒、参与共创。";
+    authDesc.textContent = tab === "register" ? "取个账号名，朋友就知道礼盒是谁拼的。" : "登录后就能发布礼盒，给喜欢的搭配送一票。";
   }
 
   modal.querySelectorAll(".cx-auth-tab").forEach((btn) => {
@@ -305,42 +311,88 @@ export async function logout() {
   location.reload();
 }
 
-// ---- 扫码购买弹层 -----------------------------------------------------------
+// ---- 进店选购 ---------------------------------------------------------------
 
-function buildBuyModal() {
-  const modal = document.createElement("div");
-  modal.className = "cx-modal";
-  modal.id = "cxBuyModal";
-  modal.hidden = true;
-  modal.innerHTML = `
-    <div class="cx-modal-card cx-buy-card">
-      <h3 id="cxBuyName">商品</h3>
-      <p class="cx-muted" id="cxBuySpec" style="margin:0 0 12px"></p>
-      <div class="cx-buy-qr" id="cxBuyQr"></div>
-      <p class="cx-muted" id="cxBuyTip" style="margin:12px 0 0;text-align:center">打开微信「扫一扫」，扫描小程序码即可进入该商品下单。</p>
-      <button class="cx-btn ghost block" id="cxBuyClose" type="button" style="margin-top:14px">关闭</button>
-    </div>`;
-  document.body.appendChild(modal);
-  modal.querySelector("#cxBuyClose").addEventListener("click", () => {
-    modal.hidden = true;
-  });
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) modal.hidden = true;
-  });
-  return modal;
+function purchaseHref(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
 }
 
-/** 打开某个商品的小程序码弹层，供顾客扫码购买。 */
-export function openBuyQr(item) {
-  const modal = document.querySelector("#cxBuyModal") || buildBuyModal();
-  const path = item?.qrCodePath || "";
-  modal.querySelector("#cxBuyName").textContent = item?.name || "商品";
-  modal.querySelector("#cxBuySpec").textContent = [item?.brand, item?.specLabel].filter(Boolean).join(" · ");
-  modal.querySelector("#cxBuyQr").innerHTML = path
-    ? `<img src="${escapeHtml(path)}" alt="${escapeHtml(item?.name || "商品")} 小程序码" />`
-    : `<div class="cx-buy-empty">该商品暂未配置小程序码，请到店铺小程序内搜索商品名称下单。</div>`;
-  modal.querySelector("#cxBuyTip").hidden = !path;
-  modal.hidden = false;
+export function openShopPurchase(items, shop = {}) {
+  const single = items.length === 1 ? items[0] : null;
+  const productUrl = purchaseHref(single?.purchaseUrl);
+  if (productUrl && (single.qty || 1) === 1) {
+    window.location.assign(productUrl);
+    return;
+  }
+
+  const multi = items.length > 1;
+  const shopUrl = purchaseHref(shop?.url);
+  const shortLink = shop?.shortLink?.startsWith("#小程序://") ? shop.shortLink : "";
+  const linkedItem = items.find(item => purchaseHref(item.purchaseUrl));
+  const url = productUrl || shopUrl || purchaseHref(linkedItem?.purchaseUrl);
+  const qrItem = items.find(item => item.qrCodePath);
+  const qr = single?.qrCodePath || shop?.qrCodePath || qrItem?.qrCodePath;
+  const usesItemQr = qr && (single ? qr === single.qrCodePath : qr !== shop?.qrCodePath);
+  const listText = items.map(item => `${item.name} ×${item.qty || 1}`).join("\n");
+  const clipboardText = [shortLink, listText].filter(Boolean).join("\n\n");
+
+  const modal = document.createElement("dialog");
+  modal.id = "cxBuyModal";
+  modal.className = "cx-purchase-dialog";
+  modal.setAttribute("aria-labelledby", "cxBuyName");
+  const title = single?.name || (multi ? "带选购清单进店" : "去港城新选逛逛");
+  const qrCaption = usesItemQr ? `${qrItem.name} · 商品小程序码` : "店铺小程序码";
+  modal.innerHTML = `
+    <button type="button" class="cx-purchase-close" aria-label="关闭" id="cxBuyClose">×</button>
+    <h2 id="cxBuyName">${escapeHtml(title)}</h2>
+    ${multi ? `<ul class="cx-purchase-items">${items.map(item => `<li><span>${escapeHtml(item.name)}</span> <b>×${Number(item.qty) || 1}</b></li>`).join("")}</ul>` : ""}
+    ${url ? `<a class="cx-btn primary block" href="${escapeHtml(url)}">${url === shopUrl ? "打开店铺" : (multi ? "从这件商品进店" : "打开商品")}</a>` : ""}
+    ${clipboardText ? `<button class="cx-btn ${url ? "ghost" : "primary"} block" id="cxCopyPurchase" type="button">${shortLink ? (items.length ? "复制商品和进店口令" : "复制进店口令") : (multi ? "复制商品清单" : "复制商品名称")}</button>` : ""}
+    ${shortLink ? '<p class="cx-muted">粘贴到微信「文件传输助手」并发送，点消息里的小程序口令进店。</p>' : ""}
+    ${items.length ? '<p class="cx-muted">进店后按商品名选购，数量和付款在小程序确认。</p>' : ""}
+    ${qr ? `<details class="cx-purchase-code" ${(single && !url) || (!shortLink && !url) ? "open" : ""}>
+      <summary>${usesItemQr ? (multi ? "用其中一件商品码进店" : "用商品码购买") : "用店铺码进店"}</summary>
+      <img src="${escapeHtml(qr)}" alt="${escapeHtml(qrCaption)}" />
+      <p class="cx-muted">${escapeHtml(qrCaption)}<br>用微信扫一扫，也可保存图片后从扫一扫的相册识别。</p>
+    </details>` : ""}
+    ${!url && !qr && !shortLink ? '<p class="cx-muted">可在微信搜索「港城新选」进入小程序。</p>' : ""}
+    <textarea class="cx-input" id="cxManualCopy" aria-label="手动复制进店信息" readonly hidden></textarea>
+    <p class="cx-muted" id="cxCopyStatus" role="status" hidden></p>`;
+  modal.querySelector("#cxBuyClose").onclick = () => modal.close();
+  modal.addEventListener("click", event => {
+    if (event.target !== modal) return;
+    const bounds = modal.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
+  });
+  modal.addEventListener("close", () => modal.remove(), { once: true });
+  const copy = modal.querySelector("#cxCopyPurchase");
+  if (copy) copy.onclick = async () => {
+    const status = modal.querySelector("#cxCopyStatus");
+    const manual = modal.querySelector("#cxManualCopy");
+    try {
+      await navigator.clipboard.writeText(clipboardText);
+    } catch {
+      manual.value = clipboardText;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      if (!document.execCommand("copy")) {
+        status.hidden = false;
+        status.textContent = "请长按或按 Ctrl+C 复制上方内容。";
+        return;
+      }
+      manual.hidden = true;
+    }
+    status.hidden = false;
+    status.textContent = shortLink ? "已复制，可以到微信粘贴了。" : "商品名称已复制。";
+  };
+  document.body.appendChild(modal);
+  modal.showModal();
 }
 
 // ---- 顶部导航 ---------------------------------------------------------------
@@ -348,15 +400,16 @@ export function openBuyQr(item) {
 export async function mountNav(activePage) {
   const nav = document.querySelector("#cxNav");
   if (!nav) return;
+  const links = ["square", "studio", "mine", "work", "box"].includes(document.body.dataset.page)
+    ? [PAGE_LABELS[0], ...GIFT_LABELS] : PAGE_LABELS;
   nav.className = "cx-nav";
   nav.innerHTML = `
     <div class="cx-wrap cx-nav-inner">
       <a class="cx-brand" href="community.html">
-        <span class="cx-logo">🎁</span>天选共创社
-        <small>天选铺子 · 礼盒共创</small>
+        <span class="cx-logo" aria-hidden="true">🛍️</span>天选铺子
       </a>
       <div class="cx-nav-links">
-        ${PAGE_LABELS.map(
+        ${links.map(
           (item) =>
             `<a class="cx-nav-link${item.key === activePage ? " active" : ""}" href="${item.href}">${item.label}</a>`
         ).join("")}
@@ -387,7 +440,7 @@ export async function mountNav(activePage) {
   if (user) {
     userBox.innerHTML = `<span>👋 ${escapeHtml(user)}</span><button class="cx-btn ghost small" id="cxLogoutBtn" type="button">退出</button>`;
     userBox.querySelector("#cxLogoutBtn").addEventListener("click", logout);
-  } else {
+  } else if (activePage !== "shop") {
     userBox.innerHTML = `<button class="cx-btn primary small" id="cxLoginBtn" type="button">登录 / 注册</button>`;
     userBox.querySelector("#cxLoginBtn").addEventListener("click", () => openLogin().then(() => mountNav(activePage)));
   }

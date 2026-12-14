@@ -3,148 +3,111 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>礼盒工作台 · 天选共创社</title>
+    <title>拼个礼盒 · 天选共创社</title>
     <link rel="stylesheet" href="cx-community.css" />
   </head>
   <body class="cx-body" data-page="studio">
     <nav id="cxNav"></nav>
-
-    <main class="cx-wrap">
-      <div class="cx-section-head" style="padding-top:20px;margin-bottom:0">
+    <main class="cx-wrap cx-gift-content">
+      <header class="cx-section-head">
         <div>
-          <h2 class="cx-section-title">设计我的礼盒</h2>
-          <p class="cx-section-desc" id="cxStudioHint">选商品 → 选风格 → 生成设计 → 保存或发布</p>
+          <h1 class="cx-section-title" id="cxStudioTitle">给朋友拼个礼盒</h1>
+          <p class="cx-section-desc" id="cxStudioHint">挑一样你想送的，再打开礼盒看看。</p>
         </div>
-        <div class="cx-steps">
-          <span class="cx-step active" id="cxStep1"><b>1</b>选场景</span>
-          <span class="cx-step" id="cxStep2"><b>2</b>加商品</span>
-          <span class="cx-step" id="cxStep3"><b>3</b>选风格</span>
-          <span class="cx-step" id="cxStep4"><b>4</b>生成设计</span>
-          <span class="cx-step" id="cxStep5"><b>5</b>保存或发布</span>
-        </div>
-      </div>
+        <nav class="cx-gift-progress" aria-label="拼盒步骤">
+          <button id="cxPickStep" type="button" aria-current="step" aria-controls="cxPickPanel">1 挑礼物</button>
+          <button id="cxReviewStep" type="button" aria-controls="cxReviewPanel" disabled>2 看礼盒</button>
+        </nav>
+      </header>
 
-      <div class="cx-mobile-steps" id="cxMobileSteps">
-        <button class="cx-mobile-step active" data-step="1" type="button">① 选商品</button>
-        <button class="cx-mobile-step" data-step="2" type="button">② 定主题</button>
-        <button class="cx-mobile-step" data-step="3" type="button">③ 看效果</button>
-      </div>
-
-      <div class="cx-studio" id="cxStudio" data-mobile-step="1">
-        <!-- 左栏：挑商品 -->
-        <section class="cx-col-1">
-          <div class="cx-panel">
-            <h3 class="cx-panel-title"><span class="cx-step-no">1</span>挑选商品</h3>
-            <p class="cx-muted" style="margin:0 0 10px">商品清单来自店铺商品库；价格待核实的商品暂不参与试算。部分商品暂未配置实拍图，显示分类图标；库存与配送请以店铺实时信息为准。</p>
-            <input class="cx-input" id="cxProductSearch" type="search" placeholder="搜索商品名称、品牌或规格" />
-            <select class="cx-select" id="cxCategories" style="margin-top:8px" aria-label="商品分类"></select>
-            <p class="cx-muted" id="cxProductCount" style="margin:8px 0 0"></p>
-            <div class="cx-product-list" id="cxProductList" style="margin-top:8px"></div>
+      <div class="cx-studio cx-gift-studio">
+        <section class="cx-panel" id="cxPickPanel" aria-labelledby="cxPickHeading">
+          <h2 class="cx-panel-title" id="cxPickHeading" tabindex="-1">往盒子里放点什么？</h2>
+          <div class="cx-gift-tools">
+            <input class="cx-input" id="cxProductSearch" type="search" aria-label="搜索商品" placeholder="搜一搜，比如「泡芙」" />
+            <select class="cx-select" id="cxCategories" aria-label="商品分类"></select>
           </div>
+          <p class="cx-muted" id="cxProductCount" role="status">正在取商品…</p>
+          <div class="cx-product-list" id="cxProductList"></div>
+          <button class="cx-btn ghost small" id="cxShowAll" type="button" hidden>看看全部商品</button>
+          <div class="cx-gift-actions">
+            <p aria-live="polite">已选 <strong id="cxCount">0</strong> 件 · <strong id="cxTotal">¥0</strong></p>
+            <button class="cx-btn primary" id="cxReview" type="button" disabled>看看我的礼盒</button>
+          </div>
+          <details class="cx-gift-details">
+            <summary>想问问商品？</summary>
+            <div class="cx-assistant-body" id="cxAssistBody" aria-live="polite">
+              <div class="cx-msg bot">我是导购助手。你想了解哪件商品？</div>
+            </div>
+            <div class="cx-assistant-foot">
+              <input class="cx-input" id="cxAssistInput" aria-label="商品问题" placeholder="比如，榴莲泡芙适合几个人吃？" />
+              <button class="cx-btn small" id="cxAssistSend" type="button">发送</button>
+            </div>
+            <a href="index.html" target="_blank" rel="noopener">打开独立导购助手</a>
+          </details>
         </section>
 
-        <!-- 中栏：礼盒预览 -->
-        <section class="cx-col-2">
-          <div class="cx-panel">
-            <h3 class="cx-panel-title"><span class="cx-step-no">2</span>礼盒预览</h3>
-            <div class="cx-box-preview" id="cxPreview">
-              <div class="cx-box-layer" id="cxBoxLayer"></div>
-            </div>
-            <div class="cx-field cx-box-name">
-              <label class="cx-label">礼盒名称</label>
-              <input class="cx-input" id="cxTitle" maxlength="40" placeholder="例如：考完啦，甜一下" />
-            </div>
-            <div class="cx-delivery" id="cxDelivery"></div>
-            <p class="cx-muted" id="cxBoxHint">还没有商品，先从左侧挑一件加入礼盒。</p>
-
-            <div class="cx-buy-head">
-              <span>购买清单</span>
-              <button class="cx-btn ghost small" id="cxBuyAll" type="button">🧾 生成汇总清单</button>
-            </div>
-            <div class="cx-buy-list" id="cxBuyList"></div>
+        <section class="cx-panel" id="cxReviewPanel" aria-labelledby="cxReviewHeading" hidden>
+          <h2 class="cx-panel-title" id="cxReviewHeading" tabindex="-1">你的礼盒拼好了</h2>
+          <div class="cx-box-preview" id="cxPreview" aria-hidden="true">
+            <div class="cx-box-layer" id="cxBoxLayer"></div>
           </div>
-        </section>
+          <ul class="cx-gift-items" id="cxGiftItems" aria-label="礼盒里的礼物"></ul>
+          <p id="cxReviewTotal"></p>
+          <div class="cx-field">
+            <label class="cx-label" for="cxTitle">给礼盒起个名字（可选）</label>
+            <input class="cx-input" id="cxTitle" maxlength="40" />
+          </div>
+          <div class="cx-gift-actions">
+            <button class="cx-btn primary" id="cxPublish" type="button">发布到礼盒广场</button>
+            <button class="cx-btn ghost" id="cxBack" type="button">回去挑礼物</button>
+          </div>
 
-        <!-- 右栏：编辑主题 -->
-        <section class="cx-col-3">
-          <div class="cx-panel">
-            <h3 class="cx-panel-title"><span class="cx-step-no">3</span>编辑主题</h3>
-
+          <details class="cx-gift-details">
+            <summary>换包装、写祝福</summary>
             <div class="cx-field">
-              <label class="cx-label">送礼场景</label>
+              <label class="cx-label" for="cxSceneCustom">这盒礼物打算什么时候送？</label>
               <div class="cx-scene-opts" id="cxScenes">
                 <button class="cx-scene-opt" data-scene="朋友生日" type="button">朋友生日</button>
                 <button class="cx-scene-opt" data-scene="考试结束" type="button">考试结束</button>
-                <button class="cx-scene-opt" data-scene="节日心意" type="button">节日心意</button>
-                <button class="cx-scene-opt" data-scene="自己享用" type="button">自己享用</button>
+                <button class="cx-scene-opt" data-scene="节日心意" type="button">逢年过节</button>
+                <button class="cx-scene-opt" data-scene="自己享用" type="button">犒劳自己</button>
               </div>
-              <input class="cx-input" id="cxSceneCustom" placeholder="也可以输入自己的场景" style="margin-top:8px" />
+              <input class="cx-input" id="cxSceneCustom" maxlength="40" placeholder="或者写下自己的场景" />
             </div>
-
             <div class="cx-field">
-              <label class="cx-label">包装风格</label>
+              <span class="cx-label">礼盒包装</span>
               <div class="cx-style-opts" id="cxStyles"></div>
             </div>
-
             <div class="cx-field">
-              <label class="cx-label">给自己的备注（可选）</label>
-              <input class="cx-input" id="cxNote" maxlength="300" placeholder="例如：希望轻松一点，包装用绿色" />
+              <label class="cx-label" for="cxNote">给自己的备注</label>
+              <input class="cx-input" id="cxNote" maxlength="300" placeholder="比如，希望室友考完试能好好休息" />
             </div>
-
-            <button class="cx-btn primary block" id="cxGenerate" type="button">✨ 生成我的礼盒设计</button>
-            <div class="cx-progress" id="cxProgress" style="margin-top:10px"></div>
-
-            <div id="cxResult" hidden style="margin-top:6px">
-              <div class="cx-result-field">
-                <label>祝福卡（可编辑）</label>
-                <textarea class="cx-textarea" id="cxBlessing" maxlength="200"></textarea>
-              </div>
-              <div class="cx-result-field">
-                <label>分享文案（可编辑 / 复制）</label>
-                <textarea class="cx-textarea" id="cxPoster" maxlength="400"></textarea>
-                <div style="display:flex;gap:8px;margin-top:8px">
-                  <button class="cx-btn ghost small" id="cxCopy" type="button">复制文案</button>
-                  <button class="cx-btn ghost small" id="cxRetry" type="button">重新生成</button>
-                </div>
-              </div>
+            <div class="cx-result-field">
+              <label for="cxBlessing">给收礼人的一句话</label>
+              <textarea class="cx-textarea" id="cxBlessing" maxlength="200" placeholder="有什么想对 TA 说的？"></textarea>
             </div>
-
-            <div style="margin-top:14px">
-              <button class="cx-btn primary block" id="cxPublish" type="button">发布到共创广场</button>
+            <div class="cx-result-field">
+              <label for="cxPoster">分享时想说的话</label>
+              <textarea class="cx-textarea" id="cxPoster" maxlength="400"></textarea>
             </div>
-          </div>
+            <div class="cx-gift-actions">
+              <button class="cx-btn small" id="cxGenerate" type="button">请 AI 帮我写</button>
+              <button class="cx-btn ghost small" id="cxCopy" type="button">复制分享文案</button>
+            </div>
+            <p class="cx-progress" id="cxProgress" role="status"></p>
+          </details>
+
+          <details class="cx-gift-details">
+            <summary>查看购买清单</summary>
+            <div class="cx-delivery" id="cxDelivery"></div>
+            <div class="cx-buy-list" id="cxBuyList"></div>
+            <button class="cx-btn primary small" id="cxBuyAll" type="button">带这份清单进店</button>
+          </details>
+          <button class="cx-btn ghost small" id="cxSaveDraft" type="button">存个草稿，下次再拼</button>
         </section>
       </div>
     </main>
-
-    <div class="cx-fixedbar">
-      <div class="cx-wrap cx-fixedbar-inner">
-        <div class="cx-fixedbar-stat">商品数量 <strong id="cxCount">0</strong>件</div>
-        <div class="cx-fixedbar-stat">商品合计 <strong id="cxTotal">¥0</strong></div>
-        <div class="cx-fixedbar-note" id="cxBarNote">商品合计不含尚未确定的包装费与运费</div>
-        <button class="cx-btn ghost" id="cxSaveDraft" type="button">保存草稿</button>
-      </div>
-    </div>
-
-    <!-- 导购助手 -->
-    <div class="cx-assistant">
-      <div class="cx-assistant-panel" id="cxAssistPanel" hidden>
-        <div class="cx-assistant-head">
-          <span>🤖 导购助手</span>
-          <button id="cxAssistClose" type="button">✕</button>
-        </div>
-        <div class="cx-assistant-body" id="cxAssistBody">
-          <div class="cx-msg bot">你好，我是天选铺子的导购助手，可以问我具体商品的问题，比如「榴莲泡芙几个人吃合适？」</div>
-        </div>
-        <div class="cx-assistant-foot">
-          <input class="cx-input" id="cxAssistInput" placeholder="问问具体商品…" />
-          <button class="cx-btn primary small" id="cxAssistSend" type="button">发送</button>
-        </div>
-      </div>
-      <button class="cx-assistant-btn" id="cxAssistBtn" type="button" title="导购助手">🤖</button>
-    </div>
-
-    <script src="vendor/qrcode.js"></script>
     <script type="module" src="cx-studio.js"></script>
   </body>
 </html>

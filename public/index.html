@@ -3,9 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>导购助手 · 天选共创社</title>
+    <title>选购助手 · 天选铺子</title>
     <link rel="stylesheet" href="/cx-community.css" />
     <link rel="stylesheet" href="/styles.css?v=20261205-auth" />
+    <style>
+      body[data-page="assistant"] { display: flex; flex-direction: column; height: 100dvh; }
+      #cxNav { flex: none; }
+      main.cx-wrap { flex: 1; min-height: 0; }
+      #appShell { height: 100%; min-height: 0; }
+      #appShell .chat-panel { height: 100%; min-height: 0; }
+      @media (min-width: 761px) { #recPanel { height: 100%; min-height: 0; } }
+    </style>
   </head>
   <body class="cx-body" data-page="assistant">
     <nav id="cxNav"></nav>
@@ -18,10 +26,9 @@
             <span>🛍️</span>
           </div>
           <div>
-            <p class="eyebrow">🧭 智能推荐助手</p>
-            <h1>告诉我你想买什么</h1>
+            <p class="eyebrow">天选铺子</p>
+            <h1>选购助手</h1>
           </div>
-          <span class="user-badge" id="userBadge" hidden></span>
           <button type="button" class="admin-entry" id="adminEntryButton">⚙️ 管理</button>
           <div class="status-pill">
             <span></span>
@@ -62,7 +69,7 @@
         <div id="recommendationList" class="recommendation-list">
           <section class="recommendation-empty">
             <strong>🧺 还没有推荐</strong>
-            <span>发送你的需求后，右侧会由大模型生成商品卡片和二维码。</span>
+            <span>发送预算、口味或送礼需求，就能在这里查看匹配的商品。</span>
           </section>
         </div>
       </aside>
@@ -91,7 +98,6 @@
       </form>
     </div>
 
-    <script type="module" src="/cx-common.js"></script>
-    <script type="module" src="/app.js?v=20261205-auth"></script>
+    <script type="module" src="/app.js"></script>
   </body>
 </html>

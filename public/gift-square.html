@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>给朋友拼个礼盒 · 天选共创社</title>
+    <meta name="description" content="从天选铺子挑几样好吃的，拼一盒送给你惦记的人。看看大家最想收到哪一盒。" />
+    <link rel="stylesheet" href="cx-community.css" />
+  </head>
+  <body class="cx-body" data-page="square">
+    <nav id="cxNav"></nav>
+
+    <main class="cx-wrap">
+      <section class="cx-hero cx-gift-hero" aria-labelledby="cxGiftTitle">
+        <div>
+          <h1 class="cx-hero-title" id="cxGiftTitle">给朋友拼个礼盒</h1>
+          <p class="cx-hero-sub">用天选铺子的商品拼个礼盒，晒出你的搭配。看中哪样，还可以扫码进店看看。</p>
+          <p class="cx-scene-question" id="cxSceneQuestion">这盒想送给谁？</p>
+          <div class="cx-scene-links" role="group" aria-labelledby="cxSceneQuestion">
+            <a class="cx-btn ghost" href="studio.html?scene=%E6%9C%8B%E5%8F%8B%E7%94%9F%E6%97%A5">过生日的朋友</a>
+            <a class="cx-btn ghost" href="studio.html?scene=%E8%80%83%E8%AF%95%E7%BB%93%E6%9D%9F">考完试的室友</a>
+            <a class="cx-btn ghost" href="studio.html?scene=%E8%87%AA%E5%B7%B1%E4%BA%AB%E7%94%A8">今天的自己</a>
+          </div>
+          <a class="cx-start-link" href="studio.html">直接拼一盒 →</a>
+        </div>
+        <div class="cx-hero-media">
+          <img src="/images/pack-cream.jpg" alt="奶油金概念礼盒" />
+          <img src="/images/puff.jpg" alt="榴莲果肉泡芙" />
+          <img src="/images/moscato.jpg" alt="莫斯卡托起泡酒" />
+        </div>
+      </section>
+
+      <div class="cx-activity-line" id="cxActivity" hidden></div>
+
+      <section class="cx-section" id="works">
+        <div class="cx-section-head">
+          <div>
+            <h2 class="cx-section-title">大家拼的礼盒</h2>
+            <p class="cx-section-desc">点开礼盒看搭配，喜欢就点「我想收到」。</p>
+          </div>
+          <div class="cx-filters" id="cxFilters">
+            <button class="cx-filter active" data-sort="latest" aria-pressed="true" type="button">最新发布</button>
+            <button class="cx-filter" data-sort="support" aria-pressed="false" type="button">最想收到</button>
+          </div>
+        </div>
+        <div class="cx-grid" id="cxWorkGrid" aria-live="polite"><p class="cx-muted">正在加载礼盒…</p></div>
+      </section>
+
+      <section class="cx-section" id="selections" hidden>
+        <div class="cx-section-head">
+          <div>
+            <h2 class="cx-section-title">店主选中的礼盒</h2>
+          </div>
+        </div>
+        <div class="cx-selection-list" id="cxSelections"></div>
+      </section>
+      <p class="cx-muted" id="cxSelectionError" role="status" hidden></p>
+    </main>
+
+    <footer class="cx-footer">天选铺子 · 天选共创社</footer>
+
+    <script type="module" src="cx-square.js"></script>
+  </body>
+</html>

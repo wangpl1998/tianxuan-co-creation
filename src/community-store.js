@@ -7,7 +7,7 @@ const DEFAULT_ACTIVITY = {
   title: "冬日心意礼盒共创季",
   theme: "挑选天选好物，为你在意的人设计一份冬日心意礼盒。",
   deadline: "2027-01-15T23:59",
-  howTo: "登录后在「设计我的礼盒」里挑商品、选包装风格，生成文案后提交到共创广场。"
+  howTo: "先从天选铺子挑商品，再看看拼好的礼盒，登录后就能发布。"
 };
 const LEGACY_DEFAULT_DEADLINE = "2026-01-15T23:59";
 
@@ -165,6 +165,7 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
       style: version?.style || DEFAULT_STYLE,
       styleLabel: version?.styleLabel || "",
       theme: version?.theme || "mixed",
+      previewProductNames: (version?.items || []).map((item) => item?.name).filter(Boolean).slice(0, 2),
       itemCount: version?.itemCount || 0,
       distinctCount: version?.distinctCount || 0,
       total: version?.total || 0,

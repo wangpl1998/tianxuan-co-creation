@@ -8,17 +8,16 @@ import {
   shortName,
   money,
   fmtDate,
-  themeLabel,
-  themeChipClass,
   groupByFulfillment,
   makeQrDataUrl,
-  openBuyQr
+  openShopPurchase
 } from "./cx-common.js";
 
 const workId = new URLSearchParams(location.search).get("id") || "";
 let current = null;
 // 商品编号 → 商品资料（含小程序码），用于清单里的单件扫码购买。
 let productsById = new Map();
+let shop = {};
 
 const els = {
   title: document.querySelector("#cxWorkTitle"),
@@ -35,6 +34,7 @@ const els = {
   hints: document.querySelector("#cxHints"),
   itemList: document.querySelector("#cxItemList"),
   counts: document.querySelector("#cxCounts"),
+  voteCount: document.querySelector("#cxVoteCount"),
   support: document.querySelector("#cxSupport"),
   intent: document.querySelector("#cxIntent"),
   fork: document.querySelector("#cxFork"),
@@ -47,12 +47,12 @@ const els = {
 };
 
 function itemRow(item) {
-  const buyButton = `<button class="cx-buy-mini" data-buy="${escapeHtml(item.productId)}" type="button">📱 扫码购买</button>`;
+  const buyButton = `<button class="cx-buy-mini" data-buy="${escapeHtml(item.productId)}" type="button">去购买</button>`;
   return `
     <div class="cx-list-item">
-      <img src="${escapeHtml(item.image)}" alt="" />
+      ${item.image ? `<img src="${escapeHtml(item.image)}" alt="" />` : ""}
       <div class="cx-li-main">
-        <h5>${item.emoji || ""} ${escapeHtml(shortName(item))}</h5>
+        <h5>${escapeHtml(item.emoji || "")} ${escapeHtml(shortName(item))}</h5>
         <div class="cx-spec">${escapeHtml(item.specLabel)}</div>
         ${buyButton}
       </div>
@@ -66,9 +66,9 @@ function itemRow(item) {
 function render() {
   const { work, version, counts, comments, versions, my, canEdit } = current;
 
-  els.title.textContent = work.title || "未命名礼盒";
-  els.meta.innerHTML = `by ${escapeHtml(work.authorNick || work.author)} · <span class="${themeChipClass(work.theme)}">${escapeHtml(themeLabel(work.theme))}</span> · ${escapeHtml(work.styleLabel)} · 更新于 ${escapeHtml(fmtDate(work.updatedAt))}`;
-  document.title = `${work.title} · 天选共创社`;
+  els.title.textContent = version.title || work.title || "未命名礼盒";
+  els.meta.textContent = [`${work.authorNick || work.author} 拼的礼盒`, version.scene].filter(Boolean).join(" · ");
+  document.title = `${els.title.textContent} · 天选共创社`;
   els.cover.src = version.cover || work.cover;
 
   if (work.selection) {
@@ -84,11 +84,9 @@ function render() {
       </div>`;
   }
 
-  els.blessing.textContent = version.blessing || "（作者暂未填写祝福卡）";
+  document.querySelector("#cxGiftNote").hidden = !(version.blessing || version.posterText || version.sourceWorkId || versions.length > 1);
+  els.blessing.textContent = version.blessing || "";
   els.poster.textContent = version.posterText || "";
-  if (version.scene) {
-    els.poster.textContent = `送礼场景：${version.scene}。${version.posterText || ""}`;
-  }
   if (version.sourceWorkId) {
     els.poster.textContent += ` （灵感来自作品 ${version.sourceWorkId}）`;
   }
@@ -108,6 +106,7 @@ function render() {
   }
 
   const groups = groupByFulfillment(version.items);
+  document.querySelector("#cxPurchaseBox").disabled = !version.items.length;
   els.itemList.innerHTML = groups
     .map(
       (group) =>
@@ -115,14 +114,12 @@ function render() {
     )
     .join("");
 
-  els.counts.innerHTML = `
-    <span>❤️ 支持 <strong>${counts.support}</strong></span>
-    <span>🛒 想买 <strong>${counts.intent}</strong></span>
-    <span>💬 评论 <strong>${counts.comment}</strong></span>
-    <span style="margin-left:auto">合计 <strong>${money(version.total)}</strong></span>`;
-
-  els.support.textContent = my.supported ? "❤️ 已支持（点击取消）" : "🤍 支持这个设计";
-  els.intent.textContent = my.intended ? "🛒 已表达购买意向" : "🛒 这个价格我会考虑购买";
+  els.counts.textContent = `${version.itemCount} 件商品 · 商品合计 ${money(version.total)}`;
+  els.voteCount.textContent = `${counts.support} 人支持这份搭配`;
+  els.support.textContent = my.supported ? "♥ 已支持 · 可撤回" : "♡ 我想收到";
+  els.support.setAttribute("aria-pressed", String(Boolean(my.supported)));
+  els.support.disabled = false;
+  els.intent.textContent = my.intended ? "已表达购买意向" : "这个价格我想买";
   els.intent.disabled = my.intended;
   els.revise.hidden = !canEdit;
 
@@ -159,17 +156,20 @@ async function requireLogin() {
 }
 
 els.support.addEventListener("click", async () => {
-  if (!(await requireLogin())) return;
+  els.support.disabled = true;
   try {
+    if (!(await requireLogin())) return;
     const data = await api.post(`/api/community/work/${encodeURIComponent(workId)}/support`, {
       version: current.version.version
     });
     current.my.supported = data.supported;
     current.counts.support = data.supportCount;
     render();
-    toast(data.supported ? "已支持这个设计。" : "已取消支持。");
+    toast(data.supported ? "这一票送给了这份礼盒。" : "已撤回这一票。");
   } catch (error) {
     toast(error.message || "操作失败。");
+  } finally {
+    els.support.disabled = false;
   }
 });
 
@@ -211,8 +211,16 @@ els.revise.addEventListener("click", async () => {
 els.itemList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-buy]");
   if (!button) return;
-  const product = productsById.get(String(button.dataset.buy));
-  if (product) openBuyQr(product);
+  const id = button.dataset.buy;
+  const product = productsById.get(id) || current.version.items.find(item => String(item.productId) === id);
+  if (product) openShopPurchase([product], shop);
+});
+
+document.querySelector("#cxPurchaseBox").addEventListener("click", () => {
+  const items = current.version.items.map(item => ({
+    ...item, ...productsById.get(String(item.productId)), qty: item.qty
+  }));
+  openShopPurchase(items, shop);
 });
 
 els.boxList.addEventListener("click", () => {
@@ -221,6 +229,7 @@ els.boxList.addEventListener("click", () => {
 
 els.share.addEventListener("click", () => {
   els.shareBox.hidden = !els.shareBox.hidden;
+  els.share.setAttribute("aria-expanded", String(!els.shareBox.hidden));
   if (els.shareBox.hidden) return;
   const link = `${location.origin}/work.html?id=${encodeURIComponent(workId)}`;
   els.shareLink.value = link;
@@ -272,6 +281,7 @@ els.versions.addEventListener("click", (event) => {
 async function loadProducts() {
   try {
     const data = await api.get("/api/community/products");
+    shop = data.shop || {};
     productsById = new Map((data.products || []).map((item) => [String(item.productId), item]));
   } catch {
     productsById = new Map();

@@ -57,9 +57,9 @@ function workCard(work) {
           <span class="cx-badge ${decision.cls}">${decision.text}</span>
         </div>
         <div class="cx-card-stats">
-          <span>❤️ <strong>${work.supportCount || 0}</strong></span>
-          <span>🛒 <strong>${work.intentCount || 0}</strong></span>
-          <span>💬 <strong>${work.commentCount || 0}</strong></span>
+          <span><strong>${work.supportCount || 0}</strong> 人支持</span>
+          <span><strong>${work.intentCount || 0}</strong> 人想买</span>
+          <span><strong>${work.commentCount || 0}</strong> 条留言</span>
         </div>
         <div style="display:flex;gap:8px;margin-top:4px">
           <a class="cx-btn ghost small" href="work.html?id=${encodeURIComponent(work.workId)}">查看</a>

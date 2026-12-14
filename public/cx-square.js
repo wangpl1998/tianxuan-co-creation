@@ -12,106 +12,77 @@ import {
 
 const activityEl = document.querySelector("#cxActivity");
 const gridEl = document.querySelector("#cxWorkGrid");
-const descEl = document.querySelector("#cxWorksDesc");
+const selectionSection = document.querySelector("#selections");
 const selectionsEl = document.querySelector("#cxSelections");
+const selectionError = document.querySelector("#cxSelectionError");
 const filtersEl = document.querySelector("#cxFilters");
 
-let styles = [];
 let currentSort = "latest";
-
-function deadlineText(deadline) {
-  if (!deadline) return "待店主设置";
-  const date = new Date(deadline);
-  if (Number.isNaN(date.getTime())) return deadline;
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function daysLeft(deadline) {
-  const date = new Date(deadline);
-  if (Number.isNaN(date.getTime())) return null;
-  const diff = date.getTime() - Date.now();
-  if (diff <= 0) return 0;
-  return Math.ceil(diff / (24 * 60 * 60 * 1000));
-}
+// 旧版默认文案要求先生成 AI 文案，与现在的直接发布流程不符。
+const legacyHowTo = "登录后在「设计我的礼盒」里挑商品、选包装风格，生成文案后提交到共创广场。";
 
 async function loadActivity() {
   try {
     const data = await api.get("/api/community/activity");
-    styles = data.styles || [];
     const activity = data.activity || {};
-    const left = daysLeft(activity.deadline);
-    activityEl.innerHTML = `
-      <div class="cx-activity">
-        <div>
-          <span class="cx-chip">本期共创活动</span>
-          <h3 style="margin-top:10px">${escapeHtml(activity.title || "冬日心意礼盒共创季")}</h3>
-          <p>${escapeHtml(activity.theme || "")}</p>
-          <p style="margin-top:8px">${escapeHtml(activity.howTo || "")}</p>
-        </div>
-        <div class="cx-activity-meta">
-          <div>
-            <strong>${escapeHtml(deadlineText(activity.deadline))}</strong>
-            <span>真实截止时间</span>
-          </div>
-          <div>
-            <strong>${left === null ? "—" : left === 0 ? "已截止" : `${left} 天`}</strong>
-            <span>距截止</span>
-          </div>
-          <div>
-            <strong><a class="cx-btn primary small" href="studio.html">参与方式</a></strong>
-            <span>设计并发布作品</span>
-          </div>
-        </div>
-      </div>`;
-  } catch (error) {
-    activityEl.innerHTML = `<div class="cx-empty">活动信息加载失败：${escapeHtml(error.message)}</div>`;
+    const deadline = /^\d{4}-\d{2}-\d{2}$/.test(activity.deadline)
+      ? activity.deadline
+      : fmtDate(activity.deadline);
+    activityEl.innerHTML = [
+      activity.title && `<strong>${escapeHtml(activity.title)}</strong>`,
+      activity.theme && `<span>${escapeHtml(activity.theme)}</span>`,
+      deadline && `<span>截止 ${escapeHtml(deadline)}</span>`,
+      activity.howTo && activity.howTo !== legacyHowTo &&
+        `<details><summary>活动说明</summary><p>${escapeHtml(activity.howTo)}</p></details>`
+    ].filter(Boolean).join(" ");
+    activityEl.hidden = !activityEl.textContent.trim();
+  } catch {
+    activityEl.textContent = "活动信息暂时加载失败。";
+    activityEl.hidden = false;
   }
 }
 
-function workCard(work) {
+function workCard(work, styles) {
   const style = styleMeta(styles, work.style);
+  const productNames = work.previewProductNames || [];
+  const moreProducts = work.distinctCount > productNames.length ? `等 ${Number(work.distinctCount)} 款` : "";
   return `
     <a class="cx-card" href="work.html?id=${encodeURIComponent(work.workId)}">
       <div class="cx-card-cover">
-        <img src="${escapeHtml(work.cover || style.image)}" alt="${escapeHtml(work.title)}" />
+        <img src="${escapeHtml(work.cover || style.image)}" alt="" loading="lazy" />
         <span class="${themeChipClass(work.theme)}">${escapeHtml(themeLabel(work.theme))}</span>
       </div>
       <div class="cx-card-body">
         <h3 class="cx-card-title">${escapeHtml(work.title || "未命名礼盒")}</h3>
-        <div class="cx-card-author">by ${escapeHtml(work.authorNick || work.author || "同学")} · ${escapeHtml(work.styleLabel || style.label)}</div>
+        ${productNames.length ? `<div class="cx-card-products">${escapeHtml(productNames.join("、"))}${moreProducts}</div>` : ""}
+        <div class="cx-card-author">${escapeHtml(work.authorNick || work.author || "同学")} 拼的礼盒</div>
         <div class="cx-card-price">
           <span class="cx-price">${money(work.total)}</span>
-          <span class="cx-muted">${work.itemCount} 件 / ${work.distinctCount} 款</span>
+          <span class="cx-muted">${Number(work.itemCount) || 0} 件商品合计</span>
         </div>
-        <div class="cx-card-stats">
-          <span>❤️ 支持 <strong>${work.supportCount || 0}</strong></span>
-          <span>🛒 想买 <strong>${work.intentCount || 0}</strong></span>
-          <span>💬 <strong>${work.commentCount || 0}</strong></span>
-        </div>
+        <div class="cx-card-support">♡ <strong>${Number(work.supportCount) || 0}</strong> 人支持</div>
       </div>
     </a>`;
 }
 
-async function loadWorks() {
+async function loadWorks(sort) {
   try {
-    const data = await api.get(`/api/community/works?sort=${encodeURIComponent(currentSort)}`);
-    if (data.styles?.length) styles = data.styles;
+    const data = await api.get(`/api/community/works?sort=${encodeURIComponent(sort)}`);
+    if (sort !== currentSort) return;
     const works = data.works || [];
     if (!works.length) {
-      descEl.textContent = "还没有人提交作品";
       gridEl.innerHTML = `
         <div class="cx-empty" style="grid-column:1/-1">
           <span class="cx-empty-emoji">🎁</span>
-          成为第一位礼盒设计者
-          <div style="margin-top:14px"><a class="cx-btn primary" href="studio.html">开始设计</a></div>
+          广场还有空位，来拼第一盒吧。
+          <div style="margin-top:14px"><a class="cx-btn primary" href="studio.html">拼个礼盒</a></div>
         </div>`;
       return;
     }
-    descEl.textContent = `已有 ${works.length} 件作品，支持你喜欢的创意`;
-    gridEl.innerHTML = works.map(workCard).join("");
+    gridEl.innerHTML = works.map((work) => workCard(work, data.styles)).join("");
   } catch (error) {
-    gridEl.innerHTML = `<div class="cx-empty" style="grid-column:1/-1">作品加载失败：${escapeHtml(error.message)}</div>`;
+    if (sort !== currentSort) return;
+    gridEl.innerHTML = `<div class="cx-empty" style="grid-column:1/-1">礼盒加载失败：${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -119,44 +90,46 @@ async function loadSelections() {
   try {
     const data = await api.get("/api/community/selections");
     const list = data.selections || [];
-    if (!list.length) {
-      selectionsEl.innerHTML = `<div class="cx-empty"><span class="cx-empty-emoji">✨</span>本期尚无入选方案，店主正在等待好创意。</div>`;
-      return;
-    }
+    if (!list.length) return;
     selectionsEl.innerHTML = list
       .map((work) => {
         const selection = work.selection || {};
+        const shopLink = /^https?:\/\//i.test(selection.shopLink || "") ? selection.shopLink : "";
         return `
         <div class="cx-selection">
-          <img src="${escapeHtml(work.cover)}" alt="" />
+          <img src="${escapeHtml(work.cover)}" alt="" loading="lazy" />
           <div class="cx-selection-main">
-            <h4>${escapeHtml(selection.title || work.title)} <span class="cx-badge select">已入选</span></h4>
-            <p>${escapeHtml(selection.intro || "由店主审核选中，已上架店铺专题。")}</p>
-            <p class="cx-muted">商品合计 ${money(work.total)} · 支持 ${work.supportCount || 0} 人 · 想买 ${work.intentCount || 0} 人</p>
+            <h3>${escapeHtml(selection.title || work.title)}</h3>
+            ${selection.intro ? `<p>${escapeHtml(selection.intro)}</p>` : ""}
+            <p class="cx-muted">商品合计 ${money(work.total)}</p>
           </div>
           <div>
-            <a class="cx-btn primary" href="${escapeHtml(selection.shopLink || "#")}" target="_blank" rel="noopener">前往店铺购买</a>
+            ${shopLink
+              ? `<a class="cx-btn primary" href="${escapeHtml(shopLink)}" target="_blank" rel="noopener">去店铺看看</a>`
+              : `<a class="cx-btn ghost" href="work.html?id=${encodeURIComponent(work.workId)}">查看礼盒</a>`}
           </div>
         </div>`;
       })
       .join("");
-  } catch (error) {
-    selectionsEl.innerHTML = `<div class="cx-empty">入选方案加载失败：${escapeHtml(error.message)}</div>`;
+    selectionSection.hidden = false;
+  } catch {
+    selectionError.textContent = "店主选中的礼盒暂时加载失败。";
+    selectionError.hidden = false;
   }
 }
 
 filtersEl.addEventListener("click", (event) => {
   const button = event.target.closest(".cx-filter");
   if (!button) return;
-  filtersEl.querySelectorAll(".cx-filter").forEach((item) => item.classList.remove("active"));
-  button.classList.add("active");
+  filtersEl.querySelectorAll(".cx-filter").forEach((item) => {
+    item.classList.toggle("active", item === button);
+    item.setAttribute("aria-pressed", String(item === button));
+  });
   currentSort = button.dataset.sort;
-  loadWorks();
+  loadWorks(currentSort);
 });
 
-async function boot() {
-  await mountNav("square");
-  await Promise.all([loadActivity(), loadWorks(), loadSelections()]);
-}
-
-boot();
+mountNav("square");
+loadActivity();
+loadWorks(currentSort);
+loadSelections();

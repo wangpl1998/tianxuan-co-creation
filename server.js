@@ -31,8 +31,27 @@ const FEEDBACK_LOG_PATH = path.join(LOG_DIR, "chat-events.jsonl");
 const DATA_DIR = path.join(__dirname, "data");
 const SECRET_PATH = path.join(DATA_DIR, "auth-secret.txt");
 // 用户与共创数据统一走存储层；线上配置 DATABASE_URL 后即写入 Postgres。
+if (process.env.RENDER === "true" && !process.env.DATABASE_URL?.trim()) {
+  throw new Error("Render 缺少 DATABASE_URL，无法使用店铺的持久数据库。");
+}
 const storage = createAppStorage({ dataDir: DATA_DIR });
 const products = JSON.parse(await readFile(PRODUCTS_PATH, "utf8"));
+const purchaseChannels = JSON.parse(await readFile(path.join(PUBLIC_DIR, "data", "purchase-channels.json"), "utf8"));
+function purchaseUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+const shopCode = "/images/shop-mini-code.png";
+const hasShopCode = await stat(path.join(PUBLIC_DIR, shopCode)).then((file) => file.isFile(), () => false);
+const shop = {
+  url: purchaseUrl(process.env.SHOP_URL) || purchaseUrl(purchaseChannels.shopUrl),
+  shortLink: purchaseChannels.shopShortLink || "",
+  qrCodePath: hasShopCode ? shopCode : ""
+};
 const productQrPaths = new Map();
 for (const directory of ["mini_qrcode_export", "mini_qrcode_export_download"]) {
   try {
@@ -146,6 +165,9 @@ const mimeTypes = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".svg": "image/svg+xml"
 };
 
@@ -388,25 +410,38 @@ async function serveFile(req, res, filePath) {
     return;
   }
 
-  const stream = createReadStream(filePath);
-  stream.on("error", () => {
-    if (!res.headersSent) {
-      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    }
-    res.end("Not found");
-  });
-
-  res.writeHead(200, {
+  const headers = {
     "content-type": contentType,
     "content-length": fileStat.size,
     "cache-control": [".html", ".css", ".js", ".json"].includes(ext)
       ? "no-cache"
       : "public, max-age=3600"
-  });
+  };
+  let range;
+  if (contentType.startsWith("video/")) {
+    headers["accept-ranges"] = "bytes";
+    const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, fileStat.size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), fileStat.size - 1) : fileStat.size - 1;
+      if (start > end || start >= fileStat.size) {
+        res.writeHead(416, { "content-range": `bytes */${fileStat.size}` });
+        res.end();
+        return;
+      }
+      range = { start, end };
+      headers["content-range"] = `bytes ${start}-${end}/${fileStat.size}`;
+      headers["content-length"] = end - start + 1;
+    }
+  }
+  res.writeHead(range ? 206 : 200, headers);
   if (req.method === "HEAD") {
     res.end();
     return;
   }
+  const stream = createReadStream(filePath, range);
+  stream.on("error", () => res.destroy());
+  res.on("close", () => stream.destroy());
   stream.pipe(res);
 }
 
@@ -920,6 +955,18 @@ const GIFT_IMAGES = {
   "5034926": "/images/moscato.jpg",
   "5034836": "/images/wine.jpg"
 };
+// 后台主图按「商品编号_名称」保存，同编号优先采用店铺原图。
+try {
+  const entries = await readdir(path.join(PUBLIC_DIR, "images", "products"), { withFileTypes: true });
+  for (const entry of entries) {
+    const match = /^(\d+)_.+\.(?:jpe?g|png|webp)$/i.exec(entry.name);
+    if (entry.isFile() && match) {
+      GIFT_IMAGES[match[1]] = `/images/products/${encodeURIComponent(entry.name)}`;
+    }
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 const GIFT_EMOJI = {
   "5034828": "🍮",
   "5034829": "🍰",
@@ -985,6 +1032,7 @@ const GIFT_PRODUCTS = products
       emoji: giftEmoji(item),
       theme: giftTheme(item),
       fulfillment: giftFulfillment(item),
+      purchaseUrl: purchaseUrl(purchaseChannels.productUrls?.[productId]) || purchaseUrl(item.purchaseUrl),
       qrCodePath: productQrPaths.get(productId) || ""
     };
   });
@@ -1033,7 +1081,7 @@ async function handleCommunityActivity(res) {
 }
 
 function handleGiftProducts(res) {
-  sendJson(res, 200, { ok: true, products: giftProductList() });
+  sendJson(res, 200, { ok: true, shop, products: giftProductList() });
 }
 
 async function handleCommunityWorks(req, res) {

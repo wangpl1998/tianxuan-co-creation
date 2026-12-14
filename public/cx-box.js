@@ -11,6 +11,7 @@ import {
   money,
   groupByFulfillment,
   summarizeItems,
+  openShopPurchase,
   makeQrDataUrl
 } from "./cx-common.js";
 
@@ -116,6 +117,9 @@ async function boot() {
     const productsById = new Map((productData.products || []).map((item) => [String(item.productId), item]));
     const { items, subtitle } = await buildItems(productsById);
     render(items, subtitle);
+    const purchase = document.querySelector("#cxBuySelection");
+    purchase.disabled = !items.length;
+    purchase.addEventListener("click", () => openShopPurchase(items, productData.shop));
   } catch (error) {
     els.items.innerHTML = `<div class="cx-empty" style="margin-top:16px">清单加载失败：${escapeHtml(error.message || "")}</div>`;
   }

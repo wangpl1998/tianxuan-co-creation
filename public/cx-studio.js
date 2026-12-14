@@ -1,4 +1,4 @@
-// 礼盒工作台：选商品 → 选风格 → 生成设计 → 保存或发布。
+// 拼盒活动：挑礼物，预览并发布。
 import {
   api,
   mountNav,
@@ -11,7 +11,7 @@ import {
   styleMeta,
   groupByFulfillment,
   summarizeItems,
-  openBuyQr
+  openShopPurchase
 } from "./cx-common.js";
 
 const BOX_POSITIONS = [
@@ -25,7 +25,14 @@ const BOX_POSITIONS = [
   { x: 60, y: 74 }
 ];
 
-const editWorkId = new URLSearchParams(location.search).get("work") || "";
+const params = new URLSearchParams(location.search);
+const editWorkId = params.get("work") || "";
+const occasions = new Map([
+  ["朋友生日", { heading: "给过生日的朋友拼一盒", title: "生日这天，你最大" }],
+  ["考试结束", { heading: "给考完试的同学拼一盒", title: "考完啦，甜一下" }],
+  ["自己享用", { heading: "给努力的自己拼一盒", title: "今天也辛苦啦" }],
+  ["节日心意", { heading: "拼一盒节日心意", title: "一起过个好节" }]
+]);
 
 const els = {
   productList: document.querySelector("#cxProductList"),
@@ -39,46 +46,43 @@ const els = {
   boxLayer: document.querySelector("#cxBoxLayer"),
   title: document.querySelector("#cxTitle"),
   delivery: document.querySelector("#cxDelivery"),
-  boxHint: document.querySelector("#cxBoxHint"),
+  giftItems: document.querySelector("#cxGiftItems"),
   buyList: document.querySelector("#cxBuyList"),
   buyAll: document.querySelector("#cxBuyAll"),
   note: document.querySelector("#cxNote"),
   generate: document.querySelector("#cxGenerate"),
   progress: document.querySelector("#cxProgress"),
-  result: document.querySelector("#cxResult"),
   blessing: document.querySelector("#cxBlessing"),
   poster: document.querySelector("#cxPoster"),
   copy: document.querySelector("#cxCopy"),
-  retry: document.querySelector("#cxRetry"),
   publish: document.querySelector("#cxPublish"),
   saveDraft: document.querySelector("#cxSaveDraft"),
   count: document.querySelector("#cxCount"),
   total: document.querySelector("#cxTotal"),
-  studio: document.querySelector("#cxStudio"),
-  mobileSteps: document.querySelector("#cxMobileSteps"),
-  step1: document.querySelector("#cxStep1"),
-  step2: document.querySelector("#cxStep2"),
-  step3: document.querySelector("#cxStep3"),
-  step4: document.querySelector("#cxStep4"),
-  step5: document.querySelector("#cxStep5")
+  showAll: document.querySelector("#cxShowAll"),
+  reviewTotal: document.querySelector("#cxReviewTotal"),
+  pickPanel: document.querySelector("#cxPickPanel"),
+  reviewPanel: document.querySelector("#cxReviewPanel"),
+  pickStep: document.querySelector("#cxPickStep"),
+  reviewStep: document.querySelector("#cxReviewStep"),
+  review: document.querySelector("#cxReview")
 };
 
 const state = {
   products: [],
+  shop: {},
   styles: [],
   items: new Map(),
   category: "all",
+  showAll: false,
   scene: "",
   style: "cream",
-  title: "",
-  blessing: "",
-  posterText: "",
-  sourceWorkId: null,
-  hasGenerated: false
+  sourceWorkId: null
 };
 
 let loggedIn = false;
 let saveTimer = 0;
+let edited = false;
 
 function currentStyle() {
   return styleMeta(state.styles, state.style);
@@ -86,6 +90,17 @@ function currentStyle() {
 
 function sceneText() {
   return (els.sceneCustom.value || "").trim() || state.scene;
+}
+
+function suggestedTitle() {
+  const scene = sceneText();
+  return occasions.get(scene)?.title || (scene ? `${scene}的小礼盒` : "我的心意礼盒");
+}
+
+function renderOccasion() {
+  const scene = sceneText();
+  document.querySelector("#cxStudioTitle").textContent = occasions.get(scene)?.heading || "给朋友拼个礼盒";
+  els.title.placeholder = suggestedTitle();
 }
 
 function fullItems() {
@@ -126,21 +141,25 @@ function renderProducts() {
     const searchable = `${item.name} ${item.brand} ${item.specLabel} ${item.category}`.toLocaleLowerCase();
     return matchesCategory && (!query || searchable.includes(query));
   });
-  els.productCount.textContent = `当前显示 ${list.length} 款，共 ${state.products.length} 款商品`;
+  // 先露出几件有商品图的礼物，完整目录仍可直接搜索。
+  const previewOnly = !state.showAll && !query && state.category === "all" && list.length > 4;
+  const shown = previewOnly ? list.slice(0, 4) : list;
+  els.productCount.textContent = previewOnly ? "先看看这几样" : `共 ${list.length} 款商品`;
+  els.showAll.hidden = !previewOnly;
+  els.showAll.textContent = `查看全部 ${state.products.length} 款`;
   if (!list.length) {
     els.productList.innerHTML = `<div class="cx-empty" style="padding:24px 12px">没有找到商品，试试其他分类或关键词。</div>`;
     return;
   }
-  els.productList.innerHTML = list
+  els.productList.innerHTML = shown
     .map((product) => {
       const qty = state.items.get(product.productId) || 0;
       const visual = product.image
         ? `<img src="${escapeHtml(product.image)}" alt="" />`
         : `<div class="cx-product-placeholder" aria-hidden="true">${escapeHtml(product.emoji || "🎁")}</div>`;
-      const qrLink = `<button class="cx-buy-mini" data-act="buy" data-id="${product.productId}" type="button">📱 扫码购买</button>`;
       const action = qty
         ? `<div class="cx-qty" data-id="${product.productId}">
-             <button data-act="dec" type="button">−</button><span>${qty}</span><button data-act="inc" type="button">+</button>
+             <button data-act="dec" aria-label="减少一件" type="button">−</button><span>${qty}</span><button data-act="inc" aria-label="增加一件" type="button">+</button>
            </div>`
         : `<button class="cx-btn small" data-act="add" data-id="${product.productId}" type="button">加入礼盒</button>`;
       return `
@@ -149,7 +168,6 @@ function renderProducts() {
           <div class="cx-product-info">
             <h4>${escapeHtml(product.name)}</h4>
             <div class="cx-spec">${escapeHtml(product.brand)} · ${escapeHtml(product.specLabel)}</div>
-            ${qrLink}
             <div class="cx-price">${money(product.price)}</div>
             <div class="cx-product-actions">${action}</div>
           </div>
@@ -177,12 +195,12 @@ function renderPreview() {
   if (!items.length) {
     els.boxLayer.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7a6a54">礼盒还是空的</div>`;
   } else {
-    els.boxLayer.innerHTML = items
+    els.boxLayer.innerHTML = items.slice(0, BOX_POSITIONS.length)
       .map((item, index) => {
-        const pos = BOX_POSITIONS[index % BOX_POSITIONS.length];
-        const label = escapeHtml(shortName(item)).slice(0, 6);
+        const pos = BOX_POSITIONS[index];
+        const label = escapeHtml(shortName(item).slice(0, 6));
         return `<div class="cx-box-item" style="left:${pos.x}%;top:${pos.y}%;animation-delay:${index * 40}ms">
-          <span class="cx-box-emoji">${item.emoji}</span>
+          <span class="cx-box-emoji">${escapeHtml(item.emoji || "🎁")}</span>
           <span>${label}</span>
           ${item.qty > 1 ? `<span class="cx-box-qty">×${item.qty}</span>` : ""}
         </div>`;
@@ -194,15 +212,18 @@ function renderPreview() {
   els.delivery.innerHTML = groups
     .map((group) => `<span class="cx-chip plain">📦 ${escapeHtml(group.label)} · ${group.items.reduce((sum, item) => sum + item.qty, 0)} 件</span>`)
     .join("");
-  els.boxHint.textContent = items.length
-    ? "同一个送礼主题，购买清单会按实际配送规则分为不同包裹。"
-    : "还没有商品，先从左侧挑一件加入礼盒。";
+  els.giftItems.innerHTML = items.map((item) =>
+    `<li>${escapeHtml(item.name)} × ${item.qty}</li>`
+  ).join("");
 }
 
 function renderBar() {
   const stats = summarizeItems(fullItems());
   els.count.textContent = String(stats.itemCount);
   els.total.textContent = money(stats.total);
+  els.reviewTotal.textContent = `商品合计 ${money(stats.total)}（包装与运费另计）`;
+  els.review.disabled = stats.itemCount === 0;
+  els.reviewStep.disabled = stats.itemCount === 0;
 }
 
 function findProduct(productId) {
@@ -224,26 +245,27 @@ function renderBuyList() {
           <strong>${escapeHtml(item.emoji || "🎁")} ${escapeHtml(shortName(item))}</strong>
           <span class="cx-muted">${escapeHtml(item.specLabel)} ×${item.qty} · ${money(item.price * item.qty)}</span>
         </div>
-        <button class="cx-buy-mini" data-act="buy" data-id="${item.productId}" type="button">📱 扫码购买</button>
+        <button class="cx-buy-mini" data-act="buy" data-id="${item.productId}" type="button">去购买</button>
       </div>`
     )
     .join("");
 }
 
-function renderSteps() {
-  const items = fullItems();
-  const setStep = (el, done) => {
-    el.classList.toggle("done", done);
-  };
-  setStep(els.step1, Boolean(sceneText()));
-  setStep(els.step2, items.length > 0);
-  setStep(els.step3, items.length > 0);
-  setStep(els.step4, state.hasGenerated);
-  setStep(els.step5, false);
-  const active = !items.length ? els.step2 : !state.hasGenerated ? els.step4 : els.step5;
-  [els.step1, els.step2, els.step3, els.step4, els.step5].forEach((el) =>
-    el.classList.toggle("active", el === active)
-  );
+function showReview(review) {
+  if (review && els.review.disabled) return;
+  els.pickPanel.hidden = review;
+  els.reviewPanel.hidden = !review;
+  if (!editWorkId) {
+    document.querySelector("#cxStudioHint").textContent = review
+      ? "发布后，朋友们就能给这盒礼物点「我想收到」。"
+      : "挑一样你想送的，再打开礼盒看看。";
+  }
+  const active = review ? els.reviewStep : els.pickStep;
+  const previous = review ? els.pickStep : els.reviewStep;
+  active.setAttribute("aria-current", "step");
+  previous.removeAttribute("aria-current");
+  (review ? els.reviewPanel : els.pickPanel).querySelector("h2").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function renderAll() {
@@ -253,12 +275,13 @@ function renderAll() {
   renderPreview();
   renderBar();
   renderBuyList();
-  renderSteps();
+  renderOccasion();
 }
 
 // ---- 草稿 ------------------------------------------------------------------
 
 function scheduleSave() {
+  edited = true;
   if (!loggedIn) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => saveDraft(false), 800);
@@ -293,14 +316,13 @@ els.categories.addEventListener("change", () => {
   renderAll();
 });
 els.search.addEventListener("input", renderProducts);
+els.showAll.addEventListener("click", () => {
+  state.showAll = true;
+  renderProducts();
+  els.search.focus();
+});
 
 els.productList.addEventListener("click", (event) => {
-  const buyButton = event.target.closest('button[data-act="buy"]');
-  if (buyButton) {
-    const product = findProduct(buyButton.dataset.id);
-    if (product) openBuyQr(product);
-    return;
-  }
   const button = event.target.closest("button[data-act]");
   if (!button) return;
   const id = button.dataset.id || button.closest(".cx-qty")?.dataset.id;
@@ -320,7 +342,7 @@ els.buyList.addEventListener("click", (event) => {
   const button = event.target.closest('button[data-act="buy"]');
   if (!button) return;
   const product = findProduct(button.dataset.id);
-  if (product) openBuyQr(product);
+  if (product) openShopPurchase([product], state.shop);
 });
 
 els.buyAll.addEventListener("click", () => {
@@ -328,24 +350,14 @@ els.buyAll.addEventListener("click", () => {
     toast("先往礼盒里加入至少一件商品。");
     return;
   }
-  const items = [...state.items.entries()].map(([id, qty]) => `${id}:${qty}`).join(",");
-  window.open(`box.html?items=${encodeURIComponent(items)}`, "_blank");
+  openShopPurchase(fullItems(), state.shop);
 });
 
 els.scenes.addEventListener("click", (event) => {
   const button = event.target.closest(".cx-scene-opt");
   if (!button) return;
-  const already = button.classList.contains("active");
-  els.scenes.querySelectorAll(".cx-scene-opt").forEach((item) => item.classList.remove("active"));
-  if (already) {
-    state.scene = "";
-  } else {
-    button.classList.add("active");
-    state.scene = button.dataset.scene;
-    els.sceneCustom.value = "";
-  }
-  renderSteps();
-  scheduleSave();
+  setScene(button.classList.contains("active") ? "" : button.dataset.scene);
+  onSceneChanged();
 });
 
 els.sceneCustom.addEventListener("input", () => {
@@ -353,9 +365,20 @@ els.sceneCustom.addEventListener("input", () => {
     state.scene = "";
     els.scenes.querySelectorAll(".cx-scene-opt").forEach((item) => item.classList.remove("active"));
   }
-  renderSteps();
-  scheduleSave();
+  onSceneChanged();
 });
+
+function onSceneChanged() {
+  // 用户主动改过主题后，刷新应读取已保存的草稿场景。
+  if (params.has("scene")) {
+    params.delete("scene");
+    const url = new URL(location.href);
+    url.search = params.toString();
+    history.replaceState(history.state, "", url);
+  }
+  renderOccasion();
+  scheduleSave();
+}
 
 els.styles.addEventListener("click", (event) => {
   const button = event.target.closest(".cx-style-opt");
@@ -368,19 +391,14 @@ els.styles.addEventListener("click", (event) => {
 
 els.title.addEventListener("input", scheduleSave);
 els.note.addEventListener("input", scheduleSave);
-
-els.mobileSteps.addEventListener("click", (event) => {
-  const button = event.target.closest(".cx-mobile-step");
-  if (!button) return;
-  els.mobileSteps.querySelectorAll(".cx-mobile-step").forEach((item) => item.classList.remove("active"));
-  button.classList.add("active");
-  els.studio.dataset.mobileStep = button.dataset.step;
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+els.blessing.addEventListener("input", scheduleSave);
+els.poster.addEventListener("input", scheduleSave);
+els.reviewStep.addEventListener("click", () => showReview(true));
+els.review.addEventListener("click", () => showReview(true));
+els.pickStep.addEventListener("click", () => showReview(false));
+document.querySelector("#cxBack").addEventListener("click", () => showReview(false));
 
 // ---- 生成设计 --------------------------------------------------------------
-
-const GENERATE_STEPS = ["正在拟定主题…", "正在设计包装…", "正在制作分享卡…"];
 
 async function generate() {
   const user = await ensureLogin();
@@ -393,13 +411,7 @@ async function generate() {
   }
 
   els.generate.disabled = true;
-  els.retry.disabled = true;
-  let index = 0;
-  els.progress.textContent = GENERATE_STEPS[0];
-  const timer = setInterval(() => {
-    index = Math.min(index + 1, GENERATE_STEPS.length - 1);
-    els.progress.textContent = GENERATE_STEPS[index];
-  }, 850);
+  els.progress.textContent = "正在写祝福与分享文案…";
 
   try {
     const data = await api.post("/api/community/ai/copy", {
@@ -408,38 +420,26 @@ async function generate() {
       style: state.style,
       note: els.note.value.trim()
     });
-    els.result.hidden = false;
-    els.title.value = data.title || els.title.value;
+    if (!els.title.value.trim()) els.title.value = data.title || "";
     els.blessing.value = data.blessing || els.blessing.value;
     els.poster.value = data.posterText || els.poster.value;
-    state.hasGenerated = true;
     els.progress.textContent =
       data.source === "fallback"
-        ? "已用品牌模板生成文案（未连接大模型），可自行修改。"
-        : "生成完成，文案可以直接修改。";
-    renderPreview();
-    renderSteps();
+        ? "已根据模板写好，你可以再改几句。"
+        : "写好了，你可以再改几句。";
     scheduleSave();
   } catch (error) {
-    // 失败时保留已完成内容，并提供模板封面与重试入口。
-    els.result.hidden = false;
-    els.progress.textContent = `${error.message || "生成失败"}。已保留品牌模板封面，可点「重新生成」重试。`;
-    if (!els.title.value) els.title.value = `${sceneText() || "冬日"}·${currentStyle().label}心意礼盒`;
-    els.hasGenerated = els.hasGenerated || Boolean(els.blessing.value);
-    renderPreview();
+    els.progress.textContent = error.message || "暂时没写好，可以再试一次。";
   } finally {
-    clearInterval(timer);
     els.generate.disabled = false;
-    els.retry.disabled = false;
   }
 }
 
 els.generate.addEventListener("click", generate);
-els.retry.addEventListener("click", generate);
 
 els.copy.addEventListener("click", async () => {
   const text = els.poster.value;
-  if (!text) return;
+  if (!text) return toast("先写一句想分享的话。");
   try {
     await navigator.clipboard.writeText(text);
     toast("分享文案已复制。");
@@ -463,7 +463,7 @@ els.publish.addEventListener("click", async () => {
   els.publish.disabled = true;
   const payload = {
     items: draftItems(),
-    title: els.title.value.trim() || `${sceneText() || "冬日"}·${currentStyle().label}心意礼盒`,
+    title: els.title.value.trim() || suggestedTitle(),
     scene: sceneText(),
     style: state.style,
     blessing: els.blessing.value,
@@ -501,7 +501,6 @@ els.saveDraft.addEventListener("click", async () => {
 
 const assistBody = document.querySelector("#cxAssistBody");
 const assistInput = document.querySelector("#cxAssistInput");
-const assistPanel = document.querySelector("#cxAssistPanel");
 
 function appendMsg(role, text) {
   const el = document.createElement("div");
@@ -582,13 +581,6 @@ async function sendAssist() {
   }
 }
 
-document.querySelector("#cxAssistBtn").addEventListener("click", () => {
-  assistPanel.hidden = !assistPanel.hidden;
-  if (!assistPanel.hidden) assistInput.focus();
-});
-document.querySelector("#cxAssistClose").addEventListener("click", () => {
-  assistPanel.hidden = true;
-});
 document.querySelector("#cxAssistSend").addEventListener("click", sendAssist);
 assistInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
@@ -599,27 +591,29 @@ assistInput.addEventListener("keydown", (event) => {
 
 // ---- 初始化 ----------------------------------------------------------------
 
+function setScene(scene) {
+  state.scene = "";
+  els.sceneCustom.value = "";
+  for (const button of els.scenes.querySelectorAll("[data-scene]")) {
+    const selected = button.dataset.scene === scene;
+    button.classList.toggle("active", selected);
+    if (selected) state.scene = scene;
+  }
+  if (!state.scene) els.sceneCustom.value = scene;
+}
+
 function applyDraft(draft) {
   if (!draft) return;
   if (Array.isArray(draft.items)) {
     state.items = new Map(draft.items.map((item) => [String(item.productId), Math.max(1, Number(item.qty) || 1)]));
   }
   if (draft.style) state.style = draft.style;
-  if (draft.scene) {
-    state.scene = draft.scene;
-    const button = els.scenes.querySelector(`[data-scene="${CSS.escape(draft.scene)}"]`);
-    if (button) button.classList.add("active");
-    else els.sceneCustom.value = draft.scene;
-  }
+  setScene(draft.scene || "");
   els.title.value = draft.title || "";
   els.blessing.value = draft.blessing || "";
   els.poster.value = draft.posterText || "";
   els.note.value = draft.userNote || "";
   state.sourceWorkId = draft.sourceWorkId || null;
-  if (draft.posterText || draft.blessing) {
-    els.result.hidden = false;
-    state.hasGenerated = true;
-  }
 }
 
 async function loadEditWork() {
@@ -631,22 +625,7 @@ async function loadEditWork() {
       return;
     }
     const version = data.version;
-    state.items = new Map(version.items.map((item) => [item.productId, item.qty]));
-    state.style = version.style || "cream";
-    state.scene = version.scene || "";
-    els.title.value = version.title || "";
-    els.blessing.value = version.blessing || "";
-    els.poster.value = version.posterText || "";
-    els.note.value = version.userNote || "";
-    if (version.scene) {
-      const button = els.scenes.querySelector(`[data-scene="${CSS.escape(version.scene)}"]`);
-      if (button) button.classList.add("active");
-      else els.sceneCustom.value = version.scene;
-    }
-    if (version.blessing || version.posterText) {
-      els.result.hidden = false;
-      state.hasGenerated = true;
-    }
+    applyDraft(version);
     els.publish.textContent = "发布修改版";
     document.querySelector("#cxStudioHint").textContent = `正在创建修改版：${version.title}`;
   } catch (error) {
@@ -662,7 +641,10 @@ async function boot() {
       api.get("/api/community/products"),
       api.get("/api/community/activity")
     ]);
-    state.products = productData.products || [];
+    // 有商品图的甜品优先，所有商品依然可按名称和分类找到。
+    const displayRank = (item) => item.image ? (item.theme === "dessert" ? 0 : 1) : 2;
+    state.products = (productData.products || []).sort((a, b) => displayRank(a) - displayRank(b));
+    state.shop = productData.shop || {};
     state.styles = activityData.styles || [];
   } catch (error) {
     toast(error.message || "商品数据加载失败。");
@@ -678,6 +660,10 @@ async function boot() {
       // 无草稿时忽略
     }
   }
+  const requestedScene = params.get("scene");
+  if (!editWorkId && occasions.has(requestedScene)) {
+    setScene(requestedScene);
+  }
   renderAll();
 }
 
@@ -685,7 +671,7 @@ boot();
 
 window.addEventListener("beforeunload", () => {
   // 关闭页面前尽力保存一次草稿，保证刷新后还在。
-  if (!loggedIn) return;
+  if (!loggedIn || !edited) return;
   const body = JSON.stringify({
     items: draftItems(),
     scene: sceneText(),

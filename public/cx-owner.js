@@ -470,7 +470,7 @@ document.querySelector("#cxOwnerLogout").addEventListener("click", async () => {
 
 async function refresh() {
   const data = await api.get("/api/community/owner/works");
-  works = data.works || [];
+  works = (data.works || []).sort((a, b) => (b.supportCount || 0) - (a.supportCount || 0));
   renderList();
 }
 
