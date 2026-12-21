@@ -63,6 +63,7 @@ function renderGate() {
       await api.post("/api/admin/login", { username, password });
       const destination = new URLSearchParams(location.search).get("next");
       if (destination === "ratings") location.replace("/admin.html#ratings");
+      else if (destination === "logs") location.replace("/admin.html#logs");
       else if (destination === "analytics") location.replace("/admin.html");
       else location.reload();
     } catch (error) {
@@ -482,6 +483,10 @@ async function boot() {
   const owner = await currentOwner();
   if (!owner) {
     renderGate();
+    return;
+  }
+  if (new URLSearchParams(location.search).get("next") === "logs") {
+    location.replace("/admin.html#logs");
     return;
   }
   gateEl.innerHTML = `<p class="cx-muted" style="margin-top:14px">已登录店主：${escapeHtml(owner)}</p>`;

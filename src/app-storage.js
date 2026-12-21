@@ -10,8 +10,31 @@ const TABLE = "app_state";
 function createFileStorage(dataDir) {
   let pendingSignal = Promise.resolve();
   const pendingPatches = new Map();
+  // Local imports and streamed replies share one atomic file, including feedback.
+  let chatWrite = Promise.resolve();
+  const chatFile = "chat-records-v1";
   return {
     kind: "file",
+    async readChatRows() {
+      await chatWrite;
+      const doc = await this.read(chatFile, { strict: true });
+      return Object.entries(doc || {}).map(([name, doc]) => ({ name, doc }));
+    },
+    async addChatRows(rows) {
+      const next = chatWrite.then(async () => {
+        const doc = (await this.read(chatFile, { strict: true })) || {};
+        const added = [];
+        for (const row of rows) {
+          if (Object.hasOwn(doc, row.name)) continue;
+          doc[row.name] = row.doc;
+          added.push(row.name);
+        }
+        if (added.length) await this.write(chatFile, doc);
+        return added;
+      });
+      chatWrite = next.catch(() => {});
+      return next;
+    },
     async patchExisting(name, changes) {
       const previous = pendingPatches.get(name) || Promise.resolve();
       const next = previous.catch(() => {}).then(async () => {
@@ -119,6 +142,22 @@ function createPostgresStorage(connectionString) {
 
   return {
     kind: "postgres",
+    async readChatRows() {
+      const db = await pool();
+      return (await db.query(`select name, doc from ${TABLE} where name like 'chat-v1-%'`)).rows;
+    },
+    async addChatRows(rows) {
+      if (!rows.length) return [];
+      const db = await pool();
+      // One statement per import. Concurrent uploads cannot replace a live answer.
+      const result = await db.query(
+        `insert into ${TABLE} (name, doc)
+         select name, doc from jsonb_to_recordset($1::jsonb) as incoming(name text, doc jsonb)
+         order by name on conflict (name) do nothing returning name`,
+        [JSON.stringify(rows)]
+      );
+      return result.rows.map(row => row.name);
+    },
     async patchExisting(name, changes) {
       const db = await pool();
       const result = await db.query(

@@ -22,7 +22,7 @@ const adminLoginError = document.querySelector("#adminLoginError");
 const adminLoginSubmit = document.querySelector("#adminLoginSubmit");
 
 const starters = ["🎁 送礼零食", "🍰 榴莲甜品", "🍷 聚会红酒", "🥟 实惠小吃"];
-const privacyText = "📌 数据隐私声明：您的聊天可能会被记录；聊天数据仅用于课程学习、服务优化等类似用途。";
+const privacyText = "店主可查看选购咨询、推荐和反馈，用于课程分析与服务改进。请勿填写手机号、地址等个人信息。";
 
 const CATEGORY_EMOJI = [
   ["酒", "🍷"],

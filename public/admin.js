@@ -1,5 +1,6 @@
 import { loadAudience } from "./audience.js";
 import { loadRatings } from "./ratings.js";
+import { initChatRecords } from "./chat-records.js";
 
 // ---- 通用 ------------------------------------------------------------------
 const statusText = document.querySelector("#statusText");
@@ -20,8 +21,7 @@ const statRatedChats = document.querySelector("#statRatedChats");
 const statRating = document.querySelector("#statRating");
 const userTableBody = document.querySelector("#userTableBody");
 const userEmpty = document.querySelector("#userEmpty");
-const logTableBody = document.querySelector("#logTableBody");
-const logEmpty = document.querySelector("#logEmpty");
+const chat = initChatRecords({ renderStats, setStatus, active: () => currentView === "logs" });
 
 // KV（线上部署时可用）
 const prefixSelect = document.querySelector("#prefixSelect");
@@ -37,11 +37,18 @@ const loadMoreButton = document.querySelector("#loadMoreButton");
 const selectAllBox = document.querySelector("#selectAllBox");
 
 let currentView = "audience";
-let localLoaded = false;
+let usersRequest;
 let keys = [];
 let cursor = "";
 let listComplete = true;
 let kvLoaded = false;
+
+document.querySelector("#rtChats").addEventListener("click", () => {
+  const source = document.querySelector("#rtSource").value === "live" ? "live" : "course";
+  chat.setSource(source);
+  history.replaceState(null, "", location.pathname + location.search + "#logs");
+  switchView("logs");
+});
 
 function setStatus(message, tone = "normal") {
   statusText.textContent = message;
@@ -49,7 +56,7 @@ function setStatus(message, tone = "normal") {
 }
 
 function escapeHtml(value) {
-  return String(value || "")
+  return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -69,6 +76,7 @@ async function checkAuth() {
   if (response.ok) return true;
   document.querySelector("#adminSignIn").hidden = false;
   if (location.hash === "#ratings") document.querySelector("#adminSignIn").href = "/owner.html?next=ratings";
+  if (location.hash === "#logs") document.querySelector("#adminSignIn").href = "/owner.html?next=logs";
   setStatus(response.status === 403 ? "尚未配置店主账号。" : "请使用店主账号登录，查看店铺分析数据。");
   return false;
 }
@@ -89,22 +97,22 @@ function switchView(view) {
   countText.textContent = "";
   if (view === "audience") loadAudience();
   if (view === "ratings") loadRatings();
-  if (legacyView && !localLoaded) loadLocal();
+  if (view === "users") loadUsers();
+  if (view === "logs") chat.load();
   if (view === "kv" && !kvLoaded) loadKeys();
 }
 
 tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
     const view = tab.dataset.view;
-    if (view === "ratings" || location.hash === "#ratings") {
-      history.replaceState(null, "", location.pathname + location.search + (view === "ratings" ? "#ratings" : ""));
-    }
+    history.replaceState(null, "", location.pathname + location.search + (view === "audience" ? "" : "#" + view));
     switchView(view);
   });
 });
 
-// ---- 本地数据（注册用户 / 对话记录）----------------------------------------
-function renderStats(stats) {
+// ---- 注册用户 / 对话记录 --------------------------------------------------
+function renderStats(stats, label = "店铺新咨询") {
+  document.querySelector("#statChatsLabel").textContent = label;
   statUsers.textContent = stats.userCount ?? "–";
   statChats.textContent = stats.conversationCount ?? "–";
   statRatedChats.textContent = stats.ratingCount ?? "–";
@@ -128,54 +136,37 @@ function renderUsers(users) {
   userEmpty.classList.toggle("hidden", users.length > 0);
 }
 
-function renderLogs(entries) {
-  logTableBody.innerHTML = "";
-  for (const entry of entries) {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${entry.user ? escapeHtml(entry.user) : '<span class="muted">匿名</span>'}</td>
-      <td class="log-input">${escapeHtml(entry.userInput)}</td>
-      <td class="muted">${escapeHtml(entry.mode || "—")}</td>
-      <td class="muted">${escapeHtml(entry.recommendationCount || 0)}</td>
-      <td class="muted">${entry.rating != null ? `${escapeHtml(entry.rating)} 分` : "—"}</td>
-    `;
-    logTableBody.append(row);
-  }
-  logEmpty.classList.toggle("hidden", entries.length > 0);
-}
-
-async function loadLocal() {
-  setStatus("正在加载本地数据...");
+async function loadUsers() {
+  const request = new AbortController();
+  usersRequest?.abort();
+  usersRequest = request;
+  setStatus("正在读取注册用户…");
+  renderStats({});
   try {
+    const options = { cache: "no-store", signal: request.signal };
     const [usersRes, logsRes] = await Promise.all([
-      fetch("/api/admin/users"),
-      fetch("/api/admin/logs?limit=200")
+      fetch("/api/admin/users", options),
+      fetch("/api/admin/logs?limit=1&source=live", options).catch(() => null)
     ]);
-    const usersData = await usersRes.json().catch(() => ({}));
-    const logsData = await logsRes.json().catch(() => ({}));
+    const usersData = await usersRes.json();
+    const logsData = logsRes?.ok ? await logsRes.json().catch(() => null) : null;
+    if (usersRequest !== request || currentView !== "users") return;
     if (!usersRes.ok) throw new Error(usersData.error || "读取用户失败。");
-    if (!logsRes.ok) throw new Error(logsData.error || "读取对话失败。");
-
-    renderStats(logsData.stats || {});
-    renderUsers(usersData.users || []);
-    renderLogs(logsData.entries || []);
-    localLoaded = true;
-    setStatus("数据已更新");
+    renderStats({ ...logsData?.stats, userCount: usersData.users.length });
+    renderUsers(usersData.users);
+    setStatus(logsData ? "用户数据已更新，评分仅统计店铺新咨询。" : "用户数据已更新，暂时无法读取对话统计。");
   } catch (error) {
+    if (request.signal.aborted || currentView !== "users") return;
     setStatus(error.message || "加载失败");
   }
 }
 
 refreshLocalButton.addEventListener("click", () => {
-  if (currentView === "kv") {
-    loadKeys();
-  } else if (currentView === "audience") {
-    loadAudience(true);
-  } else if (currentView === "ratings") {
-    loadRatings(true);
-  } else {
-    loadLocal();
-  }
+  if (currentView === "kv") loadKeys();
+  else if (currentView === "audience") loadAudience(true);
+  else if (currentView === "ratings") loadRatings(true);
+  else if (currentView === "logs") chat.load();
+  else loadUsers();
 });
 
 // ---- KV 数据（线上部署时可用）-----------------------------------------------
@@ -367,7 +358,8 @@ deletePrefixButton.addEventListener("click", () => {
 async function init() {
   if (!(await checkAuth())) return;
   document.querySelector(".admin-tabs").hidden = false;
-  switchView(location.hash === "#ratings" ? "ratings" : "audience");
+  const view = location.hash.slice(1);
+  switchView(Object.hasOwn(views, view) ? view : "audience");
 }
 
 init().catch(() => setStatus("未能连接后台，请刷新页面重试。"));

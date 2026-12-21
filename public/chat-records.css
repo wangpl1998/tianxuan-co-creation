@@ -1,0 +1,56 @@
+#viewLogs .aud-heading { gap: 18px; }
+#viewLogs .aud-heading h2 { font-size: clamp(23px, 2.6vw, 32px); }
+#viewLogs .aud-heading p, .chat-import p, #logPreviewStatus, #logNotice { font-size: 14px; line-height: 1.65; color: #496153; }
+#viewLogs button { width: auto; }
+#viewLogs button:disabled { cursor: not-allowed; }
+#viewLogs .table-wrap { border-color: #d8e0d5; border-radius: 12px; }
+#viewLogs table { min-width: 700px; table-layout: fixed; }
+#viewLogs th { color: #435f51; background: #eff3ed; font-size: 13px; font-weight: 650; }
+#viewLogs th:first-child { width: 16%; }
+#viewLogs th:nth-child(2) { width: 44%; }
+#viewLogs th:nth-child(3) { width: 12%; }
+#viewLogs th:nth-child(5) { width: 11%; }
+#viewLogs td { padding-block: 15px; font-size: 14px; color: #284639; overflow-wrap: anywhere; }
+#viewLogs tr:last-child td { border-bottom: 0; }
+#viewLogs td:first-child strong { font-size: 13px; color: #526557; font-weight: 550; }
+#viewLogs td small { display: block; margin-top: 3px; color: #617365; }
+#viewLogs tbody tr:hover { background: #fbfcf8; }
+#viewLogs summary { color: #123e30; font-weight: 600; cursor: pointer; }
+#viewLogs summary::marker { color: #849c87; }
+.chat-answer { padding: 14px; background: #f4f7f2; border-radius: 8px; margin-top: 12px; font-size: 13px; line-height: 1.7; }
+.chat-answer p { margin: 4px 0 12px; white-space: pre-line; }
+.chat-answer ul { margin: 4px 0; padding-left: 18px; }
+.chat-answer :last-child { margin-bottom: 0; }
+.chat-import, #logNotice { padding: 18px 22px; margin: 0 0 16px; border: 1px solid #c9dbcf; background: #fff; border-radius: 12px; }
+.chat-import-title, .chat-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.chat-import-title { justify-content: space-between; }
+.chat-import-title h3 { font-size: 18px; margin: 0; }
+.chat-import-title button { border-color: transparent; color: #33604e; font-size: 14px; }
+.chat-import p { margin: 4px 0; overflow-wrap: anywhere; }
+.chat-actions { margin: 16px 0 0; }
+.chat-actions input { padding: 5px; width: min(100%, 420px); font-size: 14px; }
+.chat-actions input::file-selector-button { height: 100%; border: 0; border-radius: 4px; background: #edf2eb; color: #204938; cursor: pointer; margin-right: 10px; }
+#logPreviewStatus:not(:empty), #logNotice { margin-top: 12px; padding: 10px 14px; color: #194f37; background: #ecf5eb; border-radius: 7px; overflow-wrap: anywhere; }
+#logPreviewStatus[data-error] { color: #922e24; background: #fcf0e8; }
+#logConfirm { margin-top: 12px; }
+#viewLogs .aud-pages { gap: 8px; }
+@media (max-width: 760px) {
+  #adminStatus { flex-wrap: wrap; font-size: 13px; gap: 5px; }
+  #viewLogs .aud-controls { width: 100%; gap: 10px; }
+  #viewLogs .aud-controls label { flex: 1; min-width: 0; }
+  #viewLogs .aud-controls select { min-width: 0; max-width: 100%; width: 100%; }
+  #viewLogs .aud-controls button { font-size: 14px; padding-inline: 12px; }
+  #viewLogs .aud-pages span { width: 100%; margin-bottom: 4px; }
+  #viewLogs .table-wrap { background: transparent; border: none; overflow: visible; }
+  #viewLogs table, #viewLogs tbody { display: block; min-width: 0; }
+  #viewLogs thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  #viewLogs tr { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 13px; border: 1px solid #dae1d8; background: #fff; border-radius: 10px; margin-bottom: 8px; }
+  #viewLogs td { padding: 0; border: 0; color: #566e60; font-size: 12px; }
+  #viewLogs td:first-child, #viewLogs td:nth-child(2) { width: 100%; }
+  #viewLogs td small { display: inline; margin-left: 8px; }
+  #viewLogs td:nth-child(2) { font-size: 15px; }
+  #viewLogs td:nth-child(4)::before { content: "推荐 "; }
+  #viewLogs td:nth-child(5)::before { content: "点击 "; }
+  #viewLogs td:nth-child(6)::before { content: "评分 "; }
+  .chat-import { padding: 12px; }
+}

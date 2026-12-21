@@ -15,7 +15,9 @@ import { normalizeClientLogEvent } from "./src/log-events.js";
 import { hashPassword, verifyPassword } from "./src/password.js";
 import { createCommunityStore, STYLE_META } from "./src/community-store.js";
 import { buildAudienceReport } from "./src/audience.js";
-import { createRatingRecorder, mergeLoggedRatings, ratingContext, ratingKey, readLiveRatings } from "./src/rating-analysis.js";
+import { createRatingRecorder, ratingContext, ratingKey, readLiveRatings } from "./src/rating-analysis.js";
+import { createChatRecords } from "./src/chat-records.js";
+import { IMPORT_BYTES, SOURCES } from "./public/chat-archive.js";
 import { createAppStorage } from "./src/app-storage.js";
 import { loadShopSignals, recordShopSignal } from "./src/shop-signals.js";
 import { generateGiftBoxCopy, analyzeWorkFeedback } from "./src/giftbox-core.js";
@@ -39,6 +41,7 @@ if (process.env.RENDER === "true" && !process.env.DATABASE_URL?.trim()) {
 }
 const storage = createAppStorage({ dataDir: DATA_DIR });
 const ratingRecorder = createRatingRecorder(storage);
+const chatRecords = createChatRecords(storage, [CHAT_LOG_PATH, FEEDBACK_LOG_PATH]);
 function readShopSignals(days, now) {
   return loadShopSignals(storage, days, now);
 }
@@ -231,25 +234,26 @@ async function pipeWebStreamToNode(webStream, res) {
 }
 
 function requestClientContext(req) {
-  return {
-    ip:
-      req.headers["cf-connecting-ip"] ||
-      req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-      req.socket.remoteAddress ||
-      "unknown",
-    userAgent: req.headers["user-agent"] || "",
-    referer: req.headers.referer || ""
-  };
+  return { userAgent: req.headers["user-agent"] === "node" ? "node" : "browser" };
 }
 
-async function appendChatLog(entry) {
-  await mkdir(LOG_DIR, { recursive: true });
-  await appendFile(CHAT_LOG_PATH, `${JSON.stringify(entry)}\n`, "utf8");
-}
-
-async function appendFeedbackLog(entry) {
-  await mkdir(LOG_DIR, { recursive: true });
-  await appendFile(FEEDBACK_LOG_PATH, `${JSON.stringify(entry)}\n`, "utf8");
+async function saveChatRecord(entry) {
+  try {
+    await chatRecords.save(entry);
+  } catch {
+    // A transient connection failure can occur after a successful commit.
+    // Stable request and event keys make this retry safe.
+    await chatRecords.save(entry);
+  }
+  // Keep the local JSONL export for existing course tooling. Render uses Postgres only.
+  if (storage.kind !== "file") return;
+  try {
+    await mkdir(LOG_DIR, { recursive: true });
+    const file = entry.eventType ? FEEDBACK_LOG_PATH : CHAT_LOG_PATH;
+    await appendFile(file, `${JSON.stringify(entry)}\n`, "utf8");
+  } catch {
+    console.warn("[对话] 已保存，未能写入本地日志副本。");
+  }
 }
 
 // ---- 本地用户存储 ----------------------------------------------------------
@@ -380,7 +384,9 @@ async function handleRecommendStream(req, res, user = null) {
       sessionId: String(sessionId || "").trim().replace(/\s+/g, " ").slice(0, 80) || "unknown",
       user, client: requestClientContext(req)
     };
-    const finishRating = ratingRecorder.start(ratingKey(logContext), ratingContext(message));
+    const context = ratingContext(message);
+    if (logContext.client.userAgent === "node") context.test = true;
+    const finishRating = ratingRecorder.start(ratingKey(logContext), context);
     res.writeHead(200, sseHeaders());
     const stream = await createRecommendationStream({
       message,
@@ -390,7 +396,7 @@ async function handleRecommendStream(req, res, user = null) {
       logContext,
       onLog(entry) {
         void finishRating(entry.status === "completed");
-        return appendChatLog(entry);
+        return saveChatRecord(entry);
       }
     });
     await pipeWebStreamToNode(stream, res);
@@ -769,11 +775,11 @@ async function handleFeedback(req, res, user = null) {
     if (event.eventType === "rating") {
       const accepted = await ratingRecorder.rate(ratingKey(event), event.rating);
       if (!accepted) return sendJson(res, 404, { error: "找不到可关联的本次回答，请刷新后重新提问。" });
-      await appendFeedbackLog(event).catch(() => console.warn("[评分] 本地日志副本写入失败。"));
+      await saveChatRecord(event).catch(() => console.warn("[评分] 评分已保存，对话反馈副本写入失败。"));
       return sendJson(res, 200, { ok: true, stored: "rating" });
     }
-    await appendFeedbackLog(event);
-    return sendJson(res, 200, { ok: true, stored: "local_event_log" });
+    await saveChatRecord(event);
+    return sendJson(res, 200, { ok: true, stored: "chat_event" });
   } catch {
     return sendJson(res, 503, { error: "反馈暂时未能保存，请稍后重试。" });
   }
@@ -805,67 +811,56 @@ async function handleAdminUsers(res) {
   sendJson(res, 200, { ok: true, users });
 }
 
-async function readLogLines(file) {
-  let text;
-  try {
-    text = await readFile(file, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
+async function handleAdminLogs(url, res) {
+  const source = url.searchParams.get("source") ?? "all";
+  if (!["auto", "all", ...Object.keys(SOURCES)].includes(source)) {
+    return sendJson(res, 400, { error: "请选择已有的对话来源。" });
   }
-
-  const all = [];
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    try {
-      all.push(JSON.parse(line));
-    } catch {
-      // 跳过损坏行
-    }
+  const limit = Number(url.searchParams.get("limit") || 100);
+  const offset = Number(url.searchParams.get("offset") || 0);
+  if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(offset) || offset < 0) {
+    return sendJson(res, 400, { error: "分页参数无效。" });
   }
-  return all;
+  const [report, users] = await Promise.all([
+    chatRecords.list({ source, limit: Math.min(500, limit), offset }), loadUsers()
+  ]);
+  sendJson(res, 200, { ok: true, ...report, stats: { ...report.stats, userCount: users.length } });
 }
 
-async function handleAdminLogs(req, res) {
-  const url = new URL(req.url || "/", "http://localhost");
-  const limit = Math.max(1, Math.min(500, Number(url.searchParams.get("limit") || 100)));
-  const [conversations, events] = await Promise.all([readLogLines(CHAT_LOG_PATH), readLogLines(FEEDBACK_LOG_PATH)]);
-  const all = mergeLoggedRatings(conversations, events);
-
-  const today = new Date().toISOString().slice(0, 10);
-  const ratings = all.map((item) => item?.feedback?.rating).filter((value) => typeof value === "number");
-  const averageRating = ratings.length
-    ? Number((ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(2))
-    : null;
-
-  const users = await loadUsers();
-  const entries = all
-    .slice(-limit)
-    .reverse()
-    .map((item) => ({
-      requestId: item.requestId || "",
-      sessionId: item.sessionId || "",
-      user: item.user || null,
-      startedAt: item.startedAt || null,
-      mode: item.mode || "",
-      status: item.status || "",
-      userInput: item.userInput || "",
-      assistantText: String(item.assistantText || "").slice(0, 200),
-      recommendationCount: Array.isArray(item.recommendations) ? item.recommendations.length : 0,
-      rating: item?.feedback?.rating ?? null
-    }));
-
-  sendJson(res, 200, {
-    ok: true,
-    entries,
-    stats: {
-      userCount: users.length,
-      conversationCount: all.length,
-      todayCount: all.filter((item) => String(item?.startedAt || "").slice(0, 10) === today).length,
-      ratingCount: ratings.length,
-      averageRating
+async function handleChatImport(req, res) {
+  if (req.headers["sec-fetch-site"] === "cross-site" ||
+      (req.headers.origin && !["https://" + req.headers.host, "http://" + req.headers.host].includes(req.headers.origin))) {
+    return sendJson(res, 403, { error: "请从当前店铺的数据后台发起导入。" });
+  }
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] || "")) {
+    return sendJson(res, 415, { error: "请选择 JSON 或 JSONL 日志文件。" });
+  }
+  const tooLarge = () => sendJson(res, 413, { error: "导入内容超过 8 MB，请分批上传。" });
+  if (Number(req.headers["content-length"]) > IMPORT_BYTES) return tooLarge();
+  let body;
+  try {
+    let bytes = 0;
+    const chunks = [];
+    for await (const chunk of req) {
+      bytes += chunk.length;
+      if (bytes > IMPORT_BYTES) return tooLarge();
+      chunks.push(chunk);
     }
-  });
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8").trim());
+  } catch {
+    return sendJson(res, 400, { error: "未能解析上传的 JSON，请检查文件。" });
+  }
+  if (!["preview", "import"].includes(body?.action)) {
+    return sendJson(res, 400, { error: "请先预览并确认导入。" });
+  }
+  try {
+    const result = await chatRecords.importArchive(body.rows, { preview: body.action === "preview" });
+    return sendJson(res, 200, { ok: true, ...result });
+  } catch (error) {
+    if (error.name === "ChatImportError") return sendJson(res, 400, { error: error.message });
+    console.warn("[对话] 读取或保存导入记录失败", error.name);
+    return sendJson(res, 503, { error: "暂时无法保存，请刷新核对后重试。重复上传会自动去重。" });
+  }
 }
 
 // ---- 聚餐演示接口 ----------------------------------------------------------
@@ -1390,9 +1385,17 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && url.pathname === "/api/admin/logs") {
+    res.setHeader("cache-control", "private, no-store");
     if (!adminGuard(req, res)) return;
-    try { await handleAdminLogs(req, res); }
+    try { await handleAdminLogs(url, res); }
     catch { sendJson(res, 503, { error: "读取对话或评价数据失败。" }); }
+    return;
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/admin/logs/import") {
+    res.setHeader("cache-control", "private, no-store");
+    if (!adminGuard(req, res)) return;
+    await handleChatImport(req, res);
     return;
   }
 

@@ -56,8 +56,12 @@ export function createRatingRecorder(storage) {
   };
 }
 
+export async function readRatingRows(storage) {
+  return storage.readDays(prefix + "0".repeat(64), prefix + "f".repeat(64));
+}
+
 export async function readLiveRatings(storage) {
-  const rows = await storage.readDays(prefix + "0".repeat(64), prefix + "f".repeat(64));
+  const rows = await readRatingRows(storage);
   const dataset = {
     id: "live", label: storage.kind === "postgres" ? "店铺新收集" : "本机新收集", kind: "live",
     provenance: "自评分分析功能启用后完成的选购助手对话，按北京时间的咨询日期统计。同次回答重复评分以最后一次接受的分值为准。",
@@ -69,7 +73,7 @@ export async function readLiveRatings(storage) {
     if (!doc || typeof doc.completed !== "boolean" || !Array.isArray(doc.topics) || !/^\d{4}-\d{2}-\d{2}$/.test(doc.date)) {
       throw new Error("评分统计数据格式无效");
     }
-    if (!doc.completed) continue;
+    if (!doc.completed || doc.test) continue;
     dataset.conversations++;
     if (!dataset.start || doc.date < dataset.start) dataset.start = doc.date;
     if (!dataset.end || doc.date > dataset.end) dataset.end = doc.date;
