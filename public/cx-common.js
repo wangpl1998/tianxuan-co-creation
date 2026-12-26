@@ -1,13 +1,18 @@
 // 《天选共创社》前端共享模块：接口请求、顶部导航、登录弹层、通用格式化。
 // 供 community / studio / work / mine / owner 五个页面共用。
 
+import { totalCents } from "./cx-plan.js";
+
 const PAGE_LABELS = [
   { key: "shop", href: "community.html", label: "店铺首页" },
-  { key: "catalog", href: "community.html#products", label: "选购商品" },
-  { key: "assistant", href: "index.html", label: "选购助手" }
+  { key: "planner", href: "community.html#planner", label: "合购试算" },
+  { key: "catalog", href: "community.html#products", label: "货架" },
+  { key: "assistant", href: "index.html", label: "导购" },
+  { key: "square", href: "gift-square.html", label: "礼盒广场" }
 ];
 const GIFT_LABELS = [
-  { key: "square", href: "gift-square.html", label: "礼盒广场" },
+  PAGE_LABELS[4],
+  { key: "studio", href: "studio.html", label: "拼礼盒" },
   { key: "mine", href: "mine.html", label: "我的礼盒" }
 ];
 
@@ -85,8 +90,9 @@ export function fmtDate(iso) {
 }
 
 export function shortName(item) {
-  const parts = String(item?.name || "").split(/\s+/);
-  return parts.length > 1 ? parts.slice(1).join(" ") : item?.name || "";
+  const name = String(item?.name || "").trim();
+  const brand = String(item?.brand || "").trim();
+  return brand && name.startsWith(brand + " ") ? name.slice(brand.length).trim() : name;
 }
 
 export function themeLabel(theme) {
@@ -137,6 +143,7 @@ export function toast(message) {
   if (!toastEl) {
     toastEl = document.createElement("div");
     toastEl.className = "cx-toast";
+    toastEl.setAttribute("role", "status");
     document.body.appendChild(toastEl);
   }
   toastEl.textContent = message;
@@ -355,7 +362,12 @@ export function openShopPurchase(items, shop = {}) {
   const qrItem = items.find(item => item.qrCodePath);
   const qr = single?.qrCodePath || shop?.qrCodePath || qrItem?.qrCodePath;
   const usesItemQr = qr && (single ? qr === single.qrCodePath : qr !== shop?.qrCodePath);
-  const listText = items.map(item => `${item.name} ×${item.qty || 1}`).join("\n");
+  const priced = items.length && items.every(item => Number(item.price) > 0);
+  const missingCode = items.filter(item => !item.qrCodePath && !purchaseHref(item.purchaseUrl));
+  const subtotal = priced ? money(totalCents(items.map(item => ({...item, qty: item.qty || 1}))) / 100) : "";
+  const lines = items.map(item => `${item.name}${item.specLabel ? "（" + item.specLabel + "）" : ""} ×${item.qty || 1}`);
+  if (priced) lines.push("商品合计 " + subtotal + "，未含运费，以小程序结算为准。");
+  const listText = lines.join("\n");
   const clipboardText = [shortLink, listText].filter(Boolean).join("\n\n");
 
   const modal = document.createElement("dialog");
@@ -367,11 +379,14 @@ export function openShopPurchase(items, shop = {}) {
   modal.innerHTML = `
     <button type="button" class="cx-purchase-close" aria-label="关闭" id="cxBuyClose">×</button>
     <h2 id="cxBuyName">${escapeHtml(title)}</h2>
-    ${multi ? `<ul class="cx-purchase-items">${items.map(item => `<li><span>${escapeHtml(item.name)}</span> <b>×${Number(item.qty) || 1}</b></li>`).join("")}</ul>` : ""}
+    ${multi ? `<ul class="cx-purchase-items">${items.map(item => `<li><span>${escapeHtml(item.name)}<small>${escapeHtml(item.specLabel)}</small></span> <b>×${Number(item.qty) || 1}</b></li>`).join("")}</ul>` : ""}
+    ${single ? `<p class="cx-muted">${escapeHtml(single.specLabel)} × ${Number(single.qty) || 1}</p>` : ""}
+    ${priced ? `<p class="cx-purchase-total">商品合计 <strong>${subtotal}</strong>（未含运费）</p>` : ""}
     ${url ? `<a class="cx-btn primary block" href="${escapeHtml(url)}">${url === shopUrl ? "打开店铺" : (multi ? "从这件商品进店" : "打开商品")}</a>` : ""}
     ${clipboardText ? `<button class="cx-btn ${url ? "ghost" : "primary"} block" id="cxCopyPurchase" type="button">${shortLink ? (items.length ? "复制商品和进店口令" : "复制进店口令") : (multi ? "复制商品清单" : "复制商品名称")}</button>` : ""}
     ${shortLink ? '<p class="cx-muted">粘贴到微信「文件传输助手」并发送，点消息里的小程序口令进店。</p>' : ""}
-    ${items.length ? '<p class="cx-muted">进店后按商品名选购，数量和付款在小程序确认。</p>' : ""}
+    ${missingCode.length ? '<p class="cx-muted">其中 ' + missingCode.length + ' 款暂未配置商品码，请进店后按清单中的商品名搜索。</p>' : ""}
+    ${items.length ? '<p class="cx-muted">在「港城新选」按清单选购，核对规格、数量和运费后付款。订单和物流请在小程序查看。</p>' : ""}
     ${qr ? `<details class="cx-purchase-code" ${(single && !url) || (!shortLink && !url) ? "open" : ""}>
       <summary>${usesItemQr ? (multi ? "用其中一件商品码进店" : "用商品码购买") : "用店铺码进店"}</summary>
       <img src="${escapeHtml(qr)}" alt="${escapeHtml(qrCaption)}" />
@@ -406,7 +421,7 @@ export function openShopPurchase(items, shop = {}) {
       manual.hidden = true;
     }
     status.hidden = false;
-    status.textContent = shortLink ? "已复制，可以到微信粘贴了。" : "商品名称已复制。";
+    status.textContent = shortLink ? "已复制，可以到微信粘贴了。" : "选购信息已复制。";
   };
   document.body.appendChild(modal);
   modal.showModal();
@@ -414,10 +429,11 @@ export function openShopPurchase(items, shop = {}) {
 
 // ---- 顶部导航 ---------------------------------------------------------------
 
+let lastNavSync;
 export async function mountNav(activePage) {
   const nav = document.querySelector("#cxNav");
   if (!nav) return;
-  const links = ["square", "studio", "mine", "work", "box"].includes(document.body.dataset.page)
+  const links = ["square", "studio", "mine", "work"].includes(document.body.dataset.page)
     ? [PAGE_LABELS[0], ...GIFT_LABELS] : PAGE_LABELS;
   nav.className = "cx-nav";
   nav.innerHTML = `
@@ -428,7 +444,7 @@ export async function mountNav(activePage) {
       <div class="cx-nav-links">
         ${links.map(
           (item) =>
-            `<a class="cx-nav-link${item.key === activePage ? " active" : ""}" href="${item.href}">${item.label}</a>`
+            `<a class="cx-nav-link" data-page-key="${item.key}" href="${item.href}">${item.label}</a>`
         ).join("")}
       </div>
       <div class="cx-nav-right">
@@ -437,6 +453,21 @@ export async function mountNav(activePage) {
       </div>
     </div>`;
 
+  const syncNav = () => {
+    const active = activePage === "shop" ? ({ "#planner": "planner", "#products": "catalog", "#together": "square" }[location.hash] || "shop") : activePage;
+    nav.querySelectorAll(".cx-nav-link").forEach(link => {
+      const selected = link.dataset.pageKey === active;
+      link.classList.toggle("active", selected);
+      if (selected) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  syncNav();
+  if (lastNavSync) window.removeEventListener("hashchange", lastNavSync);
+  if (activePage === "shop") {
+    lastNavSync = syncNav;
+    window.addEventListener("hashchange", syncNav);
+  }
   const [user, owner] = await Promise.all([currentUser(), currentOwner()]);
 
   const adminBtn = nav.querySelector("#cxAdminBtn");
@@ -473,7 +504,8 @@ function showAdminMenu(anchor) {
   menu.className = "cx-admin-menu";
   menu.innerHTML = `
     <a href="owner.html">店主工作台</a>
-    <a href="admin.html">数据后台</a>`;
+    <a href="admin.html">数据后台</a>
+    <a href="admin.html#seven">7C 复盘</a>`;
   document.body.appendChild(menu);
   const rect = anchor.getBoundingClientRect();
   menu.style.top = `${rect.bottom + window.scrollY + 6}px`;

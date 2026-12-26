@@ -66,8 +66,8 @@
             </details>
           </div>
 
-          <details class="cx-panel cx-extra-actions">
-            <summary>给作者留言 <span class="cx-muted" id="cxCommentCount"></span></summary>
+          <details class="cx-panel cx-extra-actions" open>
+            <summary>留言与店主回复 <span class="cx-muted" id="cxCommentCount"></span></summary>
             <div class="cx-comments" id="cxComments"></div>
             <div class="cx-hints" id="cxHints">
               <button class="cx-hint" type="button">哪件商品最吸引你？</button>
@@ -75,7 +75,7 @@
               <button class="cx-hint" type="button">你会把这份礼盒送给谁？</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:8px">
-              <input class="cx-input" id="cxCommentInput" maxlength="300" placeholder="写下你的想法…" />
+              <input class="cx-input" id="cxCommentInput" aria-label="公开留言" maxlength="300" placeholder="公开留言，请勿填写个人信息" />
               <button class="cx-btn primary small" id="cxCommentSend" type="button">发布</button>
             </div>
           </details>

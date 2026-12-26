@@ -1,3 +1,5 @@
+import { planRecommendation } from "./plan-recommendation.js";
+
 function writeSseChunk(controller, encoder, event, payload) {
   controller.enqueue(encoder.encode(`event: ${event}\n`));
   controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
@@ -1101,6 +1103,17 @@ export async function createRecommendationStream({ message, history = [], produc
           startedAt: logEntry.startedAt
         });
 
+        const calculation = planRecommendation(message, products);
+        if (calculation) {
+          emit("meta", { mode: "planner" });
+          emit("recommendations", { recommendations: calculation.recommendations });
+          emit("token", { text: calculation.text });
+          emit("done", {
+            ok: true, requestId: logEntry.requestId, sessionId: logEntry.sessionId, startedAt: logEntry.startedAt
+          });
+          logEntry.status = "completed";
+          return;
+        }
         const intentPlan = await planCatalogIntent({ config, message, history, products });
         logEntry.intentPlan = intentPlan;
 

@@ -13,6 +13,7 @@ import {
   summarizeItems,
   openShopPurchase
 } from "./cx-common.js";
+import { parseSelection } from "./cx-plan.js";
 
 const BOX_POSITIONS = [
   { x: 8, y: 12 },
@@ -27,6 +28,7 @@ const BOX_POSITIONS = [
 
 const params = new URLSearchParams(location.search);
 const editWorkId = params.get("work") || "";
+let fromList = params.has("items") && !editWorkId;
 const occasions = new Map([
   ["朋友生日", { heading: "给过生日的朋友拼一盒", title: "生日这天，你最大" }],
   ["考试结束", { heading: "给考完试的同学拼一盒", title: "考完啦，甜一下" }],
@@ -282,7 +284,7 @@ function renderAll() {
 
 function scheduleSave() {
   edited = true;
-  if (!loggedIn) return;
+  if (!loggedIn || fromList) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => saveDraft(false), 800);
 }
@@ -303,7 +305,15 @@ async function saveDraft(manual) {
       userNote: els.note.value.trim(),
       sourceWorkId: state.sourceWorkId
     });
-    if (manual) toast("草稿已保存，刷新后还在。");
+    if (manual) {
+      if (fromList) {
+        // 此后刷新读取店铺草稿，避免链接里的初始商品覆盖手动改动。
+        history.replaceState(history.state, "", "studio.html");
+        fromList = false;
+        document.querySelector("#cxStudioHint").textContent = "草稿已保存，后续修改会自动保存。";
+      }
+      toast("草稿已保存，刷新后还在。");
+    }
   } catch (error) {
     if (manual) toast(error.message || "草稿保存失败。");
   }
@@ -342,7 +352,7 @@ els.buyList.addEventListener("click", (event) => {
   const button = event.target.closest('button[data-act="buy"]');
   if (!button) return;
   const product = findProduct(button.dataset.id);
-  if (product) openShopPurchase([product], state.shop);
+  if (product) openShopPurchase([{ ...product, qty: state.items.get(product.productId) || 1 }], state.shop);
 });
 
 els.buyAll.addEventListener("click", () => {
@@ -494,6 +504,15 @@ els.saveDraft.addEventListener("click", async () => {
   const user = await ensureLogin();
   if (!user) return;
   loggedIn = true;
+  if (fromList) {
+    try {
+      const { draft } = await api.get("/api/community/draft");
+      if (draft && !window.confirm("保存这份清单会替换你原来的礼盒草稿，确认保存吗？")) return;
+    } catch {
+      toast("未能核对原有草稿，请稍后再保存。");
+      return;
+    }
+  }
   await saveDraft(true);
 });
 
@@ -652,6 +671,11 @@ async function boot() {
 
   if (editWorkId) {
     await loadEditWork();
+  } else if (fromList) {
+    state.items = parseSelection(params.get("items"), state.products);
+    const people = Number(params.get("people"));
+    if (Number.isInteger(people) && people > 0 && people <= 20) setScene(people + " 人分享");
+    state.products.sort((a, b) => Number(state.items.has(b.productId)) - Number(state.items.has(a.productId)));
   } else if (loggedIn) {
     try {
       const data = await api.get("/api/community/draft");
@@ -665,13 +689,19 @@ async function boot() {
     setScene(requestedScene);
   }
   renderAll();
+  if (fromList) {
+    if (state.items.size) showReview(true);
+    document.querySelector("#cxStudioHint").textContent = state.items.size
+      ? "已带入选购清单。手动保存时才会替换原有草稿，发布后大家可以投票和留言。"
+      : "清单暂无可用商品，可以重新挑选。";
+  }
 }
 
 boot();
 
 window.addEventListener("beforeunload", () => {
   // 关闭页面前尽力保存一次草稿，保证刷新后还在。
-  if (!loggedIn || !edited) return;
+  if (!loggedIn || !edited || fromList) return;
   const body = JSON.stringify({
     items: draftItems(),
     scene: sceneText(),

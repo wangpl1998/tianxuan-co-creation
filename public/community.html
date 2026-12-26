@@ -15,11 +15,11 @@
       <section class="shop-hero" id="shopHero" data-flavor="puff" aria-labelledby="shopTitle">
         <div class="shop-spread">
           <div class="shop-story">
-            <p class="shop-maker">天选铺子的选品理念</p>
+            <p class="shop-maker">天选铺子 · 宿舍分享装</p>
             <h1 id="shopTitle"><span>下课了，</span><span>一起开盒。</span></h1>
-            <p class="shop-manifesto">挑零食，先想想和谁一起吃。看清份量和价格，给宿舍分一盒，也给想见的朋友留一份。</p>
+            <p class="shop-manifesto">几个人吃，每人出多少？<br>选个喜欢的口味，看看哪种包装刚好够分。</p>
             <div class="shop-story-actions">
-              <a class="shop-browse" href="#products">逛店选购 <span aria-hidden="true">↓</span></a>
+              <a class="shop-browse" href="#planner">按人数挑甜品 <span aria-hidden="true">↓</span></a>
               <button class="shop-play" id="heroPlay" type="button" aria-haspopup="dialog"><i aria-hidden="true">▶</i> 看 15 秒短片</button>
             </div>
           </div>
@@ -49,10 +49,44 @@
         </video>
       </dialog>
 
-      <section class="shop-occasions" aria-labelledby="sceneTitle">
-        <h2 id="sceneTitle">今天和谁分享？</h2>
-        <a href="index.html?q=宿舍四个人分着吃，总预算50元，有什么零食可以选？"><span><strong>跟室友分一盒</strong><small>四个人 · 预算 50 元</small></span><span class="shop-scene-go" aria-hidden="true">↗</span></a>
-        <a href="index.html?q=想带一份80元以内的伴手礼去见朋友，有哪些适合拎走的礼盒？"><span><strong>带份礼物去见朋友</strong><small>伴手礼 · 预算 80 元</small></span><span class="shop-scene-go" aria-hidden="true">↗</span></a>
+      <section class="shop-planner" id="planner" aria-labelledby="sceneTitle" hidden>
+        <div class="plan-choices">
+          <div class="plan-heading">
+            <h2 id="sceneTitle">今天和谁分享？</h2>
+            <div class="plan-tabs" role="group" aria-label="选购场景">
+              <button type="button" data-scene="share" aria-pressed="true">宿舍合购</button>
+              <button type="button" data-scene="gift" aria-pressed="false">送朋友</button>
+            </div>
+          </div>
+          <div class="plan-inputs">
+            <div id="peopleControl">
+              <label for="planPeople">分享人数</label>
+              <div class="plan-stepper">
+                <button type="button" id="peopleMinus" aria-label="少一人">−</button>
+                <input id="planPeople" type="number" min="1" max="20" step="1" inputmode="numeric" required value="5" />
+                <button type="button" id="peoplePlus" aria-label="多一人">+</button>
+              </div>
+            </div>
+            <div>
+              <label for="planBudget">商品总预算</label>
+              <div class="plan-budget"><input id="planBudget" type="number" value="50" min="1" max="9999" step="0.01" inputmode="decimal" required /><span>元</span></div>
+            </div>
+          </div>
+          <p id="planError" role="alert" hidden></p>
+          <div class="plan-options" id="planOptions" role="group" aria-label="选择主商品"></div>
+          <div class="plan-foot">
+            <label><input id="planRemember" type="checkbox" /> 在本机记住偏好</label>
+            <a id="planAsk" href="index.html">换个口味，问导购 ↗</a>
+          </div>
+        </div>
+        <div class="plan-ticket">
+          <div id="planQuote" aria-live="polite" aria-atomic="true"></div>
+          <label class="plan-extra" id="planExtra" hidden><input type="checkbox" id="planApple" /><span></span></label>
+          <div class="plan-ticket-foot">
+            <div id="planCost" role="status"></div>
+            <button class="shop-button shop-primary" id="planAdd" type="button">加入清单</button>
+          </div>
+        </div>
       </section>
 
       <section class="shop-catalog" id="products" aria-labelledby="catalogTitle">
@@ -73,22 +107,33 @@
         <button class="shop-button shop-more" type="button" id="shopMore" hidden>查看全部商品</button>
       </section>
 
-      <aside class="shop-extra" aria-label="送礼小工具">
-        <img src="/images/pack-cream.jpg" width="60" height="60" alt="" loading="lazy" />
-        <div><strong>想挑份礼物？</strong><p>把喜欢的几样搭成一盒。</p></div>
-        <div class="shop-extra-links"><a href="studio.html">拼个礼盒 →</a><a href="gift-square.html">看看大家的搭配</a></div>
-      </aside>
+      <section class="shop-community" aria-labelledby="communityTitle" id="together">
+        <div class="shop-section-head">
+          <h2 id="communityTitle">大家怎么搭？</h2>
+          <a class="shop-text-button" href="gift-square.html#works">逛礼盒广场 →</a>
+        </div>
+        <p class="shop-community-intro">打开一盒，给喜欢的搭配投票，或留言说说你想换哪一款。</p>
+        <div id="shopWorks" class="shop-works"></div>
+        <a href="studio.html" class="shop-button" id="shopCreate">我也来拼一盒 →</a>
+      </section>
     </main>
 
     <aside class="shop-list" id="shopList" aria-label="我的选购清单" hidden>
       <div class="shop-list-inner">
         <div class="shop-list-bar">
-          <button class="shop-list-toggle" id="shopListToggle" type="button" aria-expanded="false" aria-controls="shopChosen">
-            <strong id="shopListCount">已选 0 款</strong><span>查看清单</span>
+          <button class="shop-list-toggle" id="shopListToggle" type="button" aria-expanded="false" aria-controls="shopListDetails">
+            <strong id="shopListCount" aria-live="polite">选购清单</strong><span id="shopListHint">查看清单</span>
           </button>
           <button class="shop-button shop-primary" type="button" id="shopCheckout">带清单进店 →</button>
         </div>
-        <ul class="shop-chosen" id="shopChosen" hidden></ul>
+        <div id="shopListDetails" hidden>
+          <ul class="shop-chosen" id="shopChosen"></ul>
+          <div class="shop-list-links">
+            <a id="shopShare" href="box.html">分享清单与商品码 ↗</a>
+            <a id="shopStudio" href="studio.html">用清单拼礼盒 →</a>
+          </div>
+          <p>商品合计未含运费。请在微信小程序确认规格、配送和付款。</p>
+        </div>
       </div>
     </aside>
     <script type="module" src="cx-shop.js"></script>

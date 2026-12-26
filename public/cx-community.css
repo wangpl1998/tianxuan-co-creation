@@ -106,6 +106,7 @@ img {
 }
 
 .cx-nav-link {
+  white-space: nowrap;
   padding: 8px 14px;
   border-radius: 999px;
   color: var(--brown-soft);
@@ -1406,7 +1407,21 @@ img {
 .cx-comment p {
   margin: 0;
   font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+.cx-comment .cx-owner-response { margin-top: 8px; padding: 9px 12px; border-left: 3px solid #487356; color: #244735; background: #edf2e7; }
+.cx-owner-response::before { content: "店主回复"; display: block; font-weight: 700; font-size: 13px; }
+.cx-owner-response small { display: block; color: #526753; }
+.cx-reply-editor { margin-top: 8px; }
+#cxOwnerTools:not([hidden]) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cx-reply-editor summary { font-size: 13px; color: #204c3d; cursor: pointer; }
+.cx-reply-editor textarea { margin: 8px 0; min-height: 72px; }
+.cx-reply-editor button.primary { background: #204c3d; border-color: #204c3d; box-shadow: none; }
+#cxVersions button { display: block; width: 100%; text-align: left; border: 0; cursor: pointer; font-family: inherit; }
+#cxVersions button[aria-pressed=true] { background: var(--gold-soft); }
+#cxCommentInput { min-width: 0; }
+#cxCommentSend { flex-shrink: 0; }
 
 .cx-hints {
   display: flex;
@@ -1630,6 +1645,13 @@ img {
 }
 .cx-purchase-dialog .cx-btn + .cx-btn { margin-top: 8px; }
 .cx-purchase-dialog .cx-muted { margin: 10px 0; }
+.cx-purchase-total { margin: 12px 0; color: #204c3d; }
+.cx-purchase-total strong { font-size: 21px; }
+.cx-purchase-items small { display: block; color: var(--brown-soft); }
+.cx-purchase-dialog .cx-btn.primary, .cx-nav .cx-btn.primary {
+  background: #204c3d; border-color: #204c3d; color: #fffefa; box-shadow: none;
+}
+.cx-purchase-dialog .cx-btn.primary:hover, .cx-nav .cx-btn.primary:hover { background: #153a2d; }
 .cx-purchase-items {
   list-style: none; padding: 0; max-height: 22vh; overflow: auto; border-top: 1px solid var(--line);
 }
@@ -1727,6 +1749,12 @@ img {
 .cx-box-card-qr .cx-buy-empty {
   width: 200px;
 }
+.cx-box-summary { color: #204c3d; gap: 12px 26px; }
+.cx-box-summary strong { font-size: 17px; }
+.cx-box-card-main { overflow-wrap: anywhere; }
+.cx-box-card-qr img[hidden], .cx-box-share[hidden], .cx-box-share img[hidden] { display: none; }
+.cx-box-share .cx-input { max-width: 620px; }
+.cx-box-actions a[hidden] { display: none; }
 
 @media print {
   .cx-nav,
@@ -2026,17 +2054,13 @@ img {
   }
 }
 
-@media (max-width: 620px) {
-  .cx-wrap {
-    padding: 0 14px;
-  }
-
+@media (max-width: 900px) {
   /* 导航改为两行：品牌 + 账号在第一行，页面链接整行可横向滑动 */
   .cx-nav-inner {
     height: auto;
     flex-wrap: wrap;
     gap: 6px 10px;
-    padding: 10px 0;
+    padding: 9px 14px 5px;
   }
   .cx-brand {
     font-size: 17px;
@@ -2048,7 +2072,8 @@ img {
     order: 9;
     flex: 1 0 100%;
     margin-left: 0;
-    gap: 4px;
+    justify-content: space-between;
+    gap: 2px;
     padding-bottom: 2px;
     overflow-x: auto;
     scrollbar-width: none;
@@ -2058,12 +2083,23 @@ img {
   }
   .cx-nav-link {
     flex: none;
-    padding: 7px 12px;
+    padding: 7px clamp(5px, 1.7vw, 12px);
     font-size: 13px;
     white-space: nowrap;
   }
   .cx-brand small {
     display: none;
+  }
+}
+@media (max-width: 370px) {
+  .cx-nav-inner { padding-inline: 9px; }
+  .cx-nav-link { font-size: 12px; padding: 7px 4px; }
+  .cx-nav-user .cx-btn.small { padding: 6px 8px; }
+  .cx-brand { gap: 5px; }
+}
+@media (max-width: 620px) {
+  .cx-wrap:not(.cx-nav-inner) {
+    padding-inline: 14px;
   }
   .cx-hero-title {
     font-size: 28px;

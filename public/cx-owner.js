@@ -33,6 +33,13 @@ let activeId = "";
 
 // ---- 登录门 ----------------------------------------------------------------
 
+function adminDestination() {
+  const next = new URLSearchParams(location.search).get("next");
+  if (["ratings", "logs", "seven"].includes(next)) return "/admin.html#" + next;
+  if (next === "analytics") return "/admin.html";
+  return "";
+}
+
 function renderGate() {
   gateEl.innerHTML = `
     <div class="cx-panel" style="margin-top:20px;max-width:400px">
@@ -61,10 +68,8 @@ function renderGate() {
     errEl.textContent = "";
     try {
       await api.post("/api/admin/login", { username, password });
-      const destination = new URLSearchParams(location.search).get("next");
-      if (destination === "ratings") location.replace("/admin.html#ratings");
-      else if (destination === "logs") location.replace("/admin.html#logs");
-      else if (destination === "analytics") location.replace("/admin.html");
+      const destination = adminDestination();
+      if (destination) location.replace(destination);
       else location.reload();
     } catch (error) {
       errEl.textContent = error.message || "登录失败。";
@@ -229,7 +234,19 @@ function renderAnalysis(data) {
             ? comments
                 .map(
                   (comment) =>
-                    `<div class="cx-comment"><div class="cx-c-head"><span>${escapeHtml(comment.userNick || comment.username)}</span><span>${escapeHtml(fmtDate(comment.createdAt))}</span></div><p>${escapeHtml(comment.text)}</p></div>`
+                    `<div class="cx-comment">
+                       <div class="cx-c-head"><span>${escapeHtml(comment.userNick || comment.username)}</span><span>${escapeHtml(fmtDate(comment.createdAt))}</span></div>
+                       <p>${escapeHtml(comment.text)}</p>
+                       <p class="cx-owner-response" ${comment.ownerReply ? "" : "hidden"}>${escapeHtml(comment.ownerReply?.text || "")}</p>
+                       ${comment.commentId && work.decision !== "end" ? `<details class="cx-reply-editor">
+                         <summary>${comment.ownerReply ? "修改店主回复" : "回复这条留言"}</summary>
+                         <form data-reply="${escapeHtml(comment.commentId)}">
+                           <textarea class="cx-textarea" aria-label="店主公开回复" maxlength="300" required placeholder="针对这条建议说说会怎么调整，不要填写联系方式。">${escapeHtml(comment.ownerReply?.text || "")}</textarea>
+                           <button type="submit" class="cx-btn small primary">发布公开回复</button>
+                           <span role="status" class="cx-muted"></span>
+                         </form>
+                       </details>` : ""}
+                     </div>`
                 )
                 .join("")
             : `<div class="cx-muted">暂无评论。</div>`
@@ -265,6 +282,32 @@ function renderAnalysis(data) {
       <div id="cxPosterBox" hidden style="margin-top:16px"></div>
     </div>`;
 
+  detailEl.querySelectorAll("form[data-reply]").forEach(form => {
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      const input = form.querySelector("textarea");
+      const status = form.querySelector('[role="status"]');
+      if (!input.value.trim()) { status.textContent = "请先填写回复。"; return; }
+      button.disabled = input.disabled = true;
+      status.textContent = "正在保存…";
+      try {
+        const data = await api.post(`/api/community/owner/work/${encodeURIComponent(work.workId)}/reply`, {
+          commentId: form.dataset.reply, version: version.version, text: input.value.trim()
+        });
+        const response = form.closest(".cx-comment").querySelector(".cx-owner-response");
+        response.hidden = false;
+        response.textContent = input.value = data.reply.text;
+        const editor = form.closest("details");
+        editor.querySelector("summary").textContent = "修改店主回复";
+        editor.open = false;
+        status.textContent = "";
+        toast("已在这条留言下公开回复。");
+      } catch (error) {
+        status.textContent = error.message || "发布失败，回复内容已保留。";
+      } finally { button.disabled = input.disabled = false; }
+    });
+  });
   detailEl.querySelectorAll("[data-toggle]").forEach((button) => {
     button.addEventListener("click", () => {
       const slot = button.closest("div").parentElement.querySelector(".cx-quotes-slot");
@@ -305,9 +348,9 @@ async function loadFeedback(workId) {
   detailEl.innerHTML = `<div class="cx-empty">正在归纳反馈…</div>`;
   try {
     const data = await api.post(`/api/community/owner/work/${encodeURIComponent(workId)}/feedback`, {});
-    renderAnalysis(data);
+    if (activeId === workId) renderAnalysis(data);
   } catch (error) {
-    detailEl.innerHTML = `<div class="cx-empty">反馈加载失败：${escapeHtml(error.message)}</div>`;
+    if (activeId === workId) detailEl.innerHTML = `<div class="cx-empty">反馈加载失败：${escapeHtml(error.message)}</div>`;
   }
 }
 
@@ -485,8 +528,8 @@ async function boot() {
     renderGate();
     return;
   }
-  if (new URLSearchParams(location.search).get("next") === "logs") {
-    location.replace("/admin.html#logs");
+  if (adminDestination()) {
+    location.replace(adminDestination());
     return;
   }
   gateEl.innerHTML = `<p class="cx-muted" style="margin-top:14px">已登录店主：${escapeHtml(owner)}</p>`;

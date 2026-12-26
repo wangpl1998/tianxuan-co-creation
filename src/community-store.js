@@ -100,7 +100,8 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
     for (const entry of list) {
       const productId = String(entry?.productId || "");
       if (!productId) continue;
-      const qty = Math.max(1, Math.min(MAX_ITEM_QTY, Number(entry?.qty) || 1));
+      const qty = Number(entry?.qty ?? 1);
+      if (!Number.isSafeInteger(qty) || qty < 1) continue;
       merged.set(productId, (merged.get(productId) || 0) + qty);
     }
 
@@ -259,7 +260,7 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
       const summary = summarize(data, work);
       return {
         work: { ...summary },
-        version: target,
+        version: viewer && String(work.author).toLowerCase() === key ? target : { ...target, userNote: "" },
         versions: work.versions.map((item) => ({
           version: item.version,
           title: item.title,
@@ -319,6 +320,7 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
       work.versions.push(version);
       work.currentVersion = version.version;
       work.decision = "pending";
+      work.selection = null;
       work.updatedAt = nowIso();
       await persist();
       return { ok: true, work: summarize(data, work) };
@@ -383,6 +385,26 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
       return { ok: true, comment };
     },
 
+    // 只由店主接口调用。答复随原留言保留在原版本，不能作为新的顾客评论重复统计。
+    async replyToComment({ workId, commentId, text, version }) {
+      const data = await load();
+      const work = findWork(data, workId);
+      if (!work || work.decision === "end") return { ok: false, error: "礼盒不存在或已结束展示。" };
+      const comment = data.comments.find(row => row.workId === workId && row.version === version && row.commentId === commentId);
+      if (!comment || !commentId) return { ok: false, error: "请刷新后确认该版本的留言。" };
+      const content = typeof text === "string" ? text.trim() : "";
+      if (!content || content.length > 300) return { ok: false, error: "店主回复请填写 1 到 300 个字。" };
+      const reply = { text: content, createdAt: nowIso() };
+      const previous = comment.ownerReply;
+      comment.ownerReply = reply;
+      try { await persist(); }
+      catch (error) {
+        if (comment.ownerReply === reply) comment.ownerReply = previous;
+        throw error;
+      }
+      return { ok: true, reply };
+    },
+
     /** 基于它设计：把某个版本的商品组合复制进当前用户的草稿。 */
     async forkToDraft({ workId, version, user }) {
       const data = await load();
@@ -434,7 +456,7 @@ export function createCommunityStore({ storage, resolveProduct, nickname = (user
       const data = await load();
       const work = findWork(data, workId);
       if (!work) return null;
-      const version = currentVersionOf(work);
+      const version = { ...currentVersionOf(work), userNote: "" };
       const comments = data.comments
         .filter((row) => row.workId === workId && row.version === version.version)
         .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));

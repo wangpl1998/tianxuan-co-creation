@@ -7,6 +7,7 @@
     <title>数据后台 · 天选铺子</title>
     <link rel="stylesheet" href="/admin.css" />
     <link rel="stylesheet" href="/audience.css" />
+    <link rel="stylesheet" href="/seven.css" />
     <link rel="stylesheet" href="/ratings.css" />
     <link rel="stylesheet" href="/chat-records.css" />
   </head>
@@ -51,12 +52,27 @@
 
       <section class="admin-tabs" aria-label="数据分类" hidden>
         <button type="button" class="admin-tab active" data-view="audience">用户分析</button>
+        <button type="button" class="admin-tab" data-view="seven">7C 复盘</button>
         <button type="button" class="admin-tab" data-view="ratings">评分洞察</button>
         <button type="button" class="admin-tab" data-view="users">注册用户</button>
         <button type="button" class="admin-tab" data-view="logs">对话记录</button>
         <button type="button" class="admin-tab" data-view="kv">KV 日志</button>
         <button type="button" id="refreshLocalButton" class="admin-refresh">刷新</button>
       </section>
+
+      <div id="viewSeven" class="admin-view hidden-view">
+        <section class="aud-heading">
+          <div><h2>7C 顾客体验复盘</h2><p id="sevenPeriod">按北京时间统计站内行为</p></div>
+          <div class="aud-controls">
+            <label><span>分析周期</span>
+              <select id="sevenDays"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+            </label>
+            <a class="seven-demo" href="/#planner" target="_blank" rel="noopener">演示合购试算 ↗</a>
+          </div>
+        </section>
+        <p id="sevenStatus" role="status"></p>
+        <div id="sevenResults" hidden></div>
+      </div>
 
       <div id="viewAudience" class="admin-view hidden-view">
         <section class="aud-heading">

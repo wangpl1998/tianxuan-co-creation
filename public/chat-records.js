@@ -2,7 +2,7 @@ import { IMPORT_BYTES, IMPORT_ROWS, SOURCES, parseArchive, prepareArchive } from
 
 const el = id => document.getElementById(id);
 const modes = new Map(Object.entries({
-  llm: "智能推荐", chat: "日常咨询", search: "商品查询", no_match: "未匹配", local: "本地推荐"
+  llm: "智能推荐", chat: "日常咨询", search: "商品查询", no_match: "未匹配", local: "本地推荐", planner: "选购试算"
 }));
 const scopeNotes = {
   course: "课堂模拟题库，仅用于评估推荐效果，不计入店铺新咨询。",

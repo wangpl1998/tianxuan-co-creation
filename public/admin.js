@@ -1,4 +1,5 @@
 import { loadAudience } from "./audience.js";
+import { loadSeven } from "./seven.js";
 import { loadRatings } from "./ratings.js";
 import { initChatRecords } from "./chat-records.js";
 
@@ -8,6 +9,7 @@ const countText = document.querySelector("#countText");
 const tabs = [...document.querySelectorAll(".admin-tab")];
 const views = {
   audience: document.querySelector("#viewAudience"),
+  seven: document.querySelector("#viewSeven"),
   ratings: document.querySelector("#viewRatings"),
   users: document.querySelector("#viewUsers"),
   logs: document.querySelector("#viewLogs"),
@@ -77,6 +79,7 @@ async function checkAuth() {
   document.querySelector("#adminSignIn").hidden = false;
   if (location.hash === "#ratings") document.querySelector("#adminSignIn").href = "/owner.html?next=ratings";
   if (location.hash === "#logs") document.querySelector("#adminSignIn").href = "/owner.html?next=logs";
+  if (location.hash === "#seven") document.querySelector("#adminSignIn").href = "/owner.html?next=seven";
   setStatus(response.status === 403 ? "尚未配置店主账号。" : "请使用店主账号登录，查看店铺分析数据。");
   return false;
 }
@@ -93,9 +96,10 @@ function switchView(view) {
   }
   const legacyView = view === "users" || view === "logs";
   document.querySelector("#legacyStats").hidden = !legacyView;
-  document.querySelector("#adminStatus").hidden = view === "audience" || view === "ratings";
+  document.querySelector("#adminStatus").hidden = ["audience", "ratings", "seven"].includes(view);
   countText.textContent = "";
   if (view === "audience") loadAudience();
+  if (view === "seven") loadSeven();
   if (view === "ratings") loadRatings();
   if (view === "users") loadUsers();
   if (view === "logs") chat.load();
@@ -164,6 +168,7 @@ async function loadUsers() {
 refreshLocalButton.addEventListener("click", () => {
   if (currentView === "kv") loadKeys();
   else if (currentView === "audience") loadAudience(true);
+  else if (currentView === "seven") loadSeven();
   else if (currentView === "ratings") loadRatings(true);
   else if (currentView === "logs") chat.load();
   else loadUsers();

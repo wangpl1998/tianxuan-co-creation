@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>选购助手 · 天选铺子</title>
     <link rel="stylesheet" href="/cx-community.css" />
-    <link rel="stylesheet" href="/styles.css?v=20261205-auth" />
+    <link rel="stylesheet" href="/styles.css" />
     <style>
       body[data-page="assistant"] { display: flex; flex-direction: column; height: 100dvh; }
       #cxNav { flex: none; }
@@ -29,6 +29,7 @@
             <h1>选购助手</h1>
           </div>
           <button type="button" class="admin-entry" id="adminEntryButton">⚙️ 管理</button>
+          <button type="button" class="rec-toggle" id="recToggle" aria-label="查看推荐" aria-expanded="false" aria-controls="recPanel">看推荐</button>
           <div class="status-pill">
             <span></span>
             在线
@@ -73,10 +74,6 @@
         </div>
       </aside>
       <div class="rec-backdrop" id="recBackdrop" aria-hidden="true"></div>
-      <button type="button" class="rec-toggle" id="recToggle" aria-label="查看推荐">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="3" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="14" y="13" width="7" height="8" rx="1.5" fill="currentColor" opacity="0.35"/></svg>
-        <span>🎁 推荐</span>
-      </button>
     </div>
     </main>
 

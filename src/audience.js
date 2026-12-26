@@ -1,5 +1,30 @@
 import { shanghaiDay } from "./shop-signals.js";
 
+// 课堂投屏只返回聚合值。行为信号是按日标记，不能据此推断事件顺序。
+export function sevenSummary(report, community = {}) {
+  const { period, members } = report;
+  const count = test => members.filter(member => test(member.behaviors)).length;
+  const comments = (community?.comments || []).filter(row => {
+    const time = timestamp(row?.createdAt);
+    if (!Number.isFinite(time) || time > Date.parse(period.generatedAt)) return false;
+    const date = shanghaiDay(time);
+    return date >= period.start && date <= period.end;
+  });
+  return {
+    period,
+    counts: {
+      active: report.totals.active,
+      ask: count(actions => actions.includes("ask")),
+      community: count(actions => actions.some(action => ["publish", "support", "comment"].includes(action))),
+      list: count(actions => actions.includes("list")),
+      shop: count(actions => actions.includes("shop")),
+      both: count(actions => actions.includes("list") && actions.includes("shop")),
+      comments: comments.length,
+      answered: comments.filter(row => row.ownerReply?.text).length
+    }
+  };
+}
+
 const DAY = 86_400_000;
 const INTENT = new Set(["list", "shop", "intent"]);
 const BEHAVIORS = {

@@ -1,4 +1,6 @@
-import { api, escapeHtml, money, mountNav, openShopPurchase, recordShopAction } from "./cx-common.js";
+import { api, escapeHtml, money, mountNav, openShopPurchase, recordShopAction, shortName, toast } from "./cx-common.js";
+import { initPlanner } from "./cx-planner.js";
+import { includeItems, loadSelection, saveSelection, selectionItems, selectionLink, totalCents, maxQuantity } from "./cx-plan.js";
 
 const productsEl = document.querySelector("#shopProducts");
 const searchEl = document.querySelector("#shopSearch");
@@ -25,12 +27,14 @@ const features = new Map([
   ["5034829", { flavor: "crepe", name: "榴莲可丽饼冰淇淋" }]
 ]);
 const featuredIds = [...features.keys()];
-const selectionKey = "tianxuan.shop.selected";
 let products = [];
 let shop = {};
 let expanded = false;
 let heroProduct = null;
-const selected = new Set();
+let selectFeatured;
+let selected = new Map();
+let currentPlan;
+const listDetails = document.querySelector("#shopListDetails");
 
 function featuredPack(product) {
   const sizeInName = product.name?.match(/\d+(?:\.\d+)?\s*(?:克|g)\s*[*×]\s*\d+\s*(?:枚|支)(?:[（(][^）)]*[）)])?/i);
@@ -76,7 +80,10 @@ function renderHero(product, emptyMessage = "") {
 for (const button of featureButtons) {
   button.addEventListener("click", () => {
     const product = products.find(item => item.productId === button.dataset.featureId);
-    if (product) renderHero(product);
+    if (product) {
+      renderHero(product);
+      selectFeatured?.(product.productId);
+    }
   });
 }
 function buyFeaturedProduct() {
@@ -101,12 +108,6 @@ film.addEventListener("close", () => {
   playFilm.focus({ preventScroll: true });
 });
 
-function productTitle(product) {
-  const name = String(product.name || "");
-  const brand = String(product.brand || "");
-  return brand && name.startsWith(brand + " ") ? name.slice(brand.length).trim() : name;
-}
-
 function productCard(product, featured) {
   const id = escapeHtml(product.productId);
   const chosen = selected.has(product.productId);
@@ -116,13 +117,13 @@ function productCard(product, featured) {
   return `<article class="shop-product${featured ? " shop-featured" : ""}" data-product="${id}">
     ${media}
     <div class="shop-card-info">
-      <div class="shop-brand">${escapeHtml(product.brand)}</div>
-      <h3>${escapeHtml(productTitle(product))}</h3>
+      <div class="shop-brand">${escapeHtml(product.brand)} · ${escapeHtml(product.fulfillment === "frozen" ? "冷冻商品" : product.category)}</div>
+      <h3>${escapeHtml(shortName(product))}</h3>
       <p class="shop-spec">${escapeHtml(product.specLabel)}</p>
       <strong class="shop-price">${money(product.price)}</strong>
       <div class="shop-card-actions">
         <button class="shop-button shop-buy" data-action="purchase" type="button">去购买</button>
-        <button class="shop-button shop-add" data-action="toggle" type="button" aria-pressed="${chosen}">${chosen ? "✓ 已加入" : "加入清单"}</button>
+        <button class="shop-button shop-add" data-action="toggle" type="button" aria-pressed="${chosen}">${chosen ? "已选 ×" + selected.get(product.productId) : "加入清单"}</button>
       </div>
     </div>
   </article>`;
@@ -147,53 +148,90 @@ function renderCatalog() {
   statusEl.textContent = featured && shown.length ? "精选推荐" : `共 ${filtered.length} 款商品`;
   productsEl.innerHTML = shown.length
     ? shown.map(product => productCard(product, featured)).join("")
-    : `<p class="shop-empty">${filterActive ? "没有找到这款商品，换个关键词或分类试试。" : "店铺暂未上架商品。"}</p>`;
+    : `<p class="shop-empty">${filterActive ? '没有找到合适的商品。<button type="button" class="shop-text-button" id="shopReset">清空筛选</button>' : "店铺暂未上架商品。"}</p>`;
   moreEl.hidden = filterActive || products.length <= 3;
   moreEl.textContent = expanded ? "收起目录" : `查看全部 ${products.length} 款商品 →`;
   moreEl.setAttribute("aria-expanded", String(expanded));
 }
 
-function renderSelection() {
-  const items = products.filter(product => selected.has(product.productId));
-  listEl.hidden = !items.length;
-  document.body.classList.toggle("shop-has-list", Boolean(items.length));
-  if (!items.length) {
-    chosenEl.hidden = true;
-    toggleEl.setAttribute("aria-expanded", "false");
-    toggleEl.querySelector("span").textContent = "查看清单";
-  }
-  document.querySelector("#shopListCount").textContent = `已选 ${items.length} 款`;
-  chosenEl.innerHTML = items.map(product =>
-    `<li><span>${escapeHtml(product.name)}</span>
-       <button type="button" class="shop-text-button" data-remove="${escapeHtml(product.productId)}" aria-label="移除${escapeHtml(product.name)}">移除</button>
-     </li>`
-  ).join("");
-}
-
-function toggleSelection(id) {
-  if (selected.has(id)) selected.delete(id);
-  else {
-    selected.add(id);
-    recordShopAction("list");
-  }
-  try {
-    sessionStorage.setItem(selectionKey, JSON.stringify([...selected]));
-  } catch { /* 清单在当前页仍可使用。 */ }
-  const card = productsEl.querySelector(`[data-product="${CSS.escape(id)}"] [data-action="toggle"]`);
-  if (card) {
-    card.setAttribute("aria-pressed", String(selected.has(id)));
-    card.textContent = selected.has(id) ? "✓ 已加入" : "加入清单";
-  }
+function setExpanded(open) {
+  listDetails.hidden = !open;
+  toggleEl.setAttribute("aria-expanded", String(open));
   renderSelection();
 }
 
+function renderSelection() {
+  const items = selectionItems(selected, products);
+  listEl.hidden = !items.length;
+  document.body.classList.toggle("shop-has-list", Boolean(items.length));
+  if (!items.length) {
+    listDetails.hidden = true;
+    toggleEl.setAttribute("aria-expanded", "false");
+  }
+  const people = currentPlan?.scene === "share" ? currentPlan.people : 0;
+  const total = totalCents(items);
+  const count = items.reduce((n, item) => n + item.qty, 0);
+  const balance = currentPlan ? Math.round(currentPlan.budget * 100) - total : null;
+  const average = people ? ` · ${people} 人 · 人均 ${money(Math.round(total / people) / 100)}` : "";
+  document.querySelector("#shopListCount").textContent = `${count} 件 · ${money(total / 100)}${average}`;
+  document.querySelector("#shopListHint").textContent = (listDetails.hidden ? "查看清单 ↑" : "收起清单 ↓") +
+    (balance === null ? "" : balance < 0 ? " · 超预算 " + money(-balance / 100) : " · 还剩 " + money(balance / 100));
+  toggleEl.classList.toggle("shop-over", balance < 0);
+  document.querySelector("#shopShare").href = selectionLink("box.html", items, people);
+  document.querySelector("#shopStudio").href = selectionLink("studio.html", items, people);
+  const create = document.querySelector("#shopCreate");
+  create.href = items.length ? selectionLink("studio.html", items, people) : "studio.html";
+  create.textContent = items.length ? "用我的清单拼一盒 →" : "我也来拼一盒 →";
+  for (const btn of productsEl.querySelectorAll('[data-action="toggle"]')) {
+    const qty = selected.get(btn.closest("[data-product]").dataset.product);
+    btn.setAttribute("aria-pressed", String(!!qty));
+    btn.textContent = qty ? "已选 ×" + qty : "加入清单";
+  }
+  chosenEl.innerHTML = items.map(p => {
+    const title = escapeHtml(p.name);
+    return `<li data-id="${escapeHtml(p.productId)}">
+      <div class="shop-line-title"><strong>${title}</strong><small>${escapeHtml(p.specLabel)} · ${money(p.price)}/件</small></div>
+      <div class="shop-line-controls">
+        <button type="button" data-step="-1" aria-label="减少一件${title}" ${p.qty === 1 ? "disabled" : ""}>−</button>
+        <span>${p.qty}</span>
+        <button type="button" data-step="1" aria-label="增加一件${title}" ${p.qty >= maxQuantity ? "disabled" : ""}>+</button>
+        <b>${money(totalCents([p]) / 100)}</b>
+        <button type="button" class="shop-text-button" data-step="0" aria-label="移除${title}">移除</button>
+      </div>
+    </li>`;
+  }).join("");
+}
+
+function updateSelection(added) {
+  if (added) recordShopAction("list");
+  if (!saveSelection(selected)) toast("清单仅在当前页面保留，可打开分享清单保存链接。");
+  renderSelection();
+}
+
+function applyPlan(items) {
+  const added = includeItems(selected, items);
+  listDetails.hidden = false;
+  toggleEl.setAttribute("aria-expanded", "true");
+  updateSelection(added);
+  toggleEl.focus({ preventScroll: true });
+}
+
 productsEl.addEventListener("click", event => {
+  if (event.target.closest("#shopReset")) {
+    searchEl.value = categoryEl.value = "";
+    searchEl.dispatchEvent(new Event("input"));
+    searchEl.focus();
+    return;
+  }
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const id = button.closest("[data-product]").dataset.product;
   const product = products.find(item => item.productId === id);
   if (!product) return;
-  if (button.dataset.action === "toggle") toggleSelection(id);
+  if (button.dataset.action === "toggle") {
+    if (selected.has(id)) { setExpanded(true); toggleEl.focus({ preventScroll: true }); }
+    else { selected.set(id, 1); updateSelection(true); }
+  }
   else openShopPurchase([product], shop);
 });
 searchEl.addEventListener("input", () => {
@@ -207,21 +245,27 @@ moreEl.addEventListener("click", () => {
   renderCatalog();
   if (!expanded) document.querySelector("#products").scrollIntoView();
 });
-toggleEl.addEventListener("click", () => {
-  chosenEl.hidden = !chosenEl.hidden;
-  toggleEl.setAttribute("aria-expanded", String(!chosenEl.hidden));
-  toggleEl.querySelector("span").textContent = chosenEl.hidden ? "查看清单" : "收起清单";
-});
-chosenEl.addEventListener("click", event => {
-  const button = event.target.closest("[data-remove]");
-  if (button) {
-    toggleSelection(button.dataset.remove);
-    if (!listEl.hidden) toggleEl.focus();
-    else searchEl.focus();
+toggleEl.addEventListener("click", () => setExpanded(listDetails.hidden));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !listDetails.hidden && !document.querySelector("dialog[open]")) {
+    setExpanded(false);
+    toggleEl.focus({ preventScroll:true });
   }
 });
+chosenEl.addEventListener("click", event => {
+  const button = event.target.closest("[data-step]");
+  if (!button) return;
+  const id = button.closest("[data-id]").dataset.id;
+  const step = Number(button.dataset.step);
+  if (!step) selected.delete(id);
+  else selected.set(id, Math.max(1, Math.min(maxQuantity, selected.get(id) + step)));
+  updateSelection(false);
+  const line = chosenEl.querySelector('[data-id="' + CSS.escape(id) + '"]');
+  const active = line?.querySelector('[data-step="' + step + '"]:enabled') || line?.querySelector("button:enabled");
+  (active || (listEl.hidden ? searchEl : toggleEl)).focus({ preventScroll: true });
+});
 document.querySelector("#shopCheckout").addEventListener("click", () => {
-  const items = products.filter(product => selected.has(product.productId));
+  const items = selectionItems(selected, products);
   if (items.length) openShopPurchase(items, shop);
 });
 enterEl.addEventListener("click", () => openShopPurchase([], shop));
@@ -237,19 +281,20 @@ async function load() {
     const firstFeatured = featuredIds.map(id => products.find(product => product.productId === id)).find(Boolean);
     renderHero(firstFeatured, "本期主推商品暂无在售款");
     enterEl.disabled = false;
-    try {
-      const ids = JSON.parse(sessionStorage.getItem(selectionKey));
-      if (Array.isArray(ids)) {
-        for (const product of products) {
-          if (ids.includes(product.productId)) selected.add(product.productId);
-        }
-      }
-    } catch { /* 没有已保存的清单。 */ }
+    selected = loadSelection(products);
+    selectFeatured = initPlanner(products, applyPlan, plan => {
+      currentPlan = plan;
+      renderSelection();
+    });
     const categories = new Set(products.map(product => product.category).filter(Boolean));
     for (const category of categories) categoryEl.add(new Option(category, category));
     searchEl.disabled = categoryEl.disabled = false;
     renderCatalog();
     renderSelection();
+    if (location.hash === "#list" && selected.size) setExpanded(true);
+    if (["#planner", "#products", "#together"].includes(location.hash)) {
+      document.querySelector(location.hash).scrollIntoView();
+    }
   } catch {
     renderHero(null, "商品信息暂未载入");
     statusEl.textContent = "商品目录加载失败。";
@@ -262,5 +307,30 @@ async function load() {
   }
 }
 
+async function loadWorks() {
+  const area = document.querySelector("#shopWorks");
+  try {
+    const { works } = await api.get("/api/community/works?sort=support");
+    area.innerHTML = works.slice(0, 3).map(work => `
+      <a class="shop-work" href="work.html?id=${encodeURIComponent(work.workId)}">
+        <img src="${escapeHtml(work.cover || "/images/pack-cream.jpg")}" alt="" loading="lazy"/>
+        <div><h3>${escapeHtml(work.title)}</h3>
+        <p>${Number(work.itemCount)} 件 · ${money(work.total)}</p>
+        <span>${Number(work.supportCount)} 人支持 · ${Number(work.commentCount)} 条留言</span></div>
+      </a>`).join("");
+    if (!works.length) area.textContent = "还没有公开搭配。把你的第一份清单拼成礼盒，邀请朋友来选。";
+  } catch {
+    area.textContent = "暂时没能读取搭配，可以到礼盒广场重试。";
+  }
+}
+
+window.addEventListener("pageshow", event => {
+  if (event.persisted && products.length) {
+    selected = loadSelection(products);
+    renderSelection();
+    loadWorks();
+  }
+});
 mountNav("shop");
 load();
+loadWorks();

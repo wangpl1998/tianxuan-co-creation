@@ -14,27 +14,28 @@
       <div class="cx-section-head" style="padding-top:20px;margin-bottom:0">
         <div>
           <h2 class="cx-section-title" id="cxBoxTitle">礼盒购买清单</h2>
-          <p class="cx-section-desc" id="cxBoxDesc">把商品和数量一起带到微信，到店里按清单选购。</p>
+          <p class="cx-section-desc" id="cxBoxDesc">按当前货架价格试算，运费、配送和应付金额以小程序为准。</p>
         </div>
         <div class="cx-box-actions">
           <button class="cx-btn primary small" id="cxBuySelection" type="button" disabled>带清单进店</button>
-          <button class="cx-btn ghost small" id="cxPrint" type="button">🖨 打印 / 存为图片</button>
-          <button class="cx-btn ghost small" id="cxCopyLink" type="button">🔗 复制清单链接</button>
+          <a class="cx-btn ghost small" id="cxDesignList" hidden>用清单拼礼盒</a>
+          <button class="cx-btn ghost small" id="cxPrint" type="button" disabled>打印清单</button>
+          <button class="cx-btn ghost small" id="cxCopyLink" type="button" disabled>复制清单链接</button>
         </div>
       </div>
 
       <div class="cx-panel cx-box-summary" id="cxBoxSummary" style="margin-top:16px" hidden></div>
       <div id="cxBoxItems" class="cx-box-items"></div>
 
-      <div class="cx-panel cx-box-share" style="margin-top:16px">
+      <div class="cx-panel cx-box-share" style="margin-top:16px" hidden>
         <h3 class="cx-panel-title">把这份清单分享给朋友</h3>
         <p class="cx-muted" style="margin-top:0">朋友扫码或打开链接，就能查看同一份清单。</p>
         <img id="cxBoxQr" alt="购买清单二维码" style="width:150px;height:150px;border:1px solid var(--line);border-radius:12px" />
-        <input class="cx-input" id="cxBoxLink" readonly style="margin-top:10px" />
+        <input class="cx-input" id="cxBoxLink" aria-label="清单分享链接" readonly style="margin-top:10px" />
       </div>
     </main>
 
-    <footer class="cx-footer">天选共创社 · 由天选铺子与同学们共同共创</footer>
+    <footer class="cx-footer">天选铺子 · 礼盒共创</footer>
 
     <script src="vendor/qrcode.js"></script>
     <script type="module" src="cx-box.js"></script>

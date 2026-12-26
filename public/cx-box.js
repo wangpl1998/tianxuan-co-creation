@@ -14,10 +14,13 @@ import {
   openShopPurchase,
   makeQrDataUrl
 } from "./cx-common.js";
+import { parseSelection, selectionItems, selectionLink, totalCents } from "./cx-plan.js";
 
 const params = new URLSearchParams(location.search);
 const workId = params.get("id") || "";
 const itemsParam = params.get("items") || "";
+const peopleValue = Number(params.get("people"));
+const people = Number.isInteger(peopleValue) && peopleValue >= 1 && peopleValue <= 20 ? peopleValue : 0;
 
 const els = {
   title: document.querySelector("#cxBoxTitle"),
@@ -30,17 +33,6 @@ const els = {
   link: document.querySelector("#cxBoxLink")
 };
 
-function parseEntries() {
-  if (!itemsParam) return null;
-  return itemsParam
-    .split(",")
-    .map((chunk) => {
-      const [id, qty] = chunk.split(":");
-      return { productId: String(id || "").trim(), qty: Math.max(1, Math.min(20, Number(qty) || 1)) };
-    })
-    .filter((entry) => entry.productId);
-}
-
 function itemCard(item) {
   const qr = item.qrCodePath
     ? `<img src="${escapeHtml(item.qrCodePath)}" alt="${escapeHtml(item.name)} 小程序码" /><span class="cx-muted">微信扫一扫购买</span>`
@@ -48,7 +40,7 @@ function itemCard(item) {
   return `
     <div class="cx-panel cx-box-card">
       <div class="cx-box-card-main">
-        <h4>${item.emoji || "🎁"} ${escapeHtml(shortName(item))}</h4>
+        <h4>${escapeHtml(shortName(item))}</h4>
         <p class="cx-muted">${escapeHtml(item.brand || "天选铺子")} · ${escapeHtml(item.specLabel)}</p>
         <p class="cx-li-price">${money(item.price)} ×${item.qty} = ${money(item.price * item.qty)}</p>
       </div>
@@ -64,36 +56,37 @@ function render(items, subtitle) {
   }
   const stats = summarizeItems(items);
   const groups = groupByFulfillment(items);
-  els.title.textContent = subtitle ? `${subtitle} · 购买清单` : "礼盒购买清单";
-  document.title = `${subtitle || "礼盒"}购买清单 · 天选共创社`;
+  els.title.textContent = subtitle ? `${subtitle} · 购买清单` : (people ? people + " 人分享清单" : "选购清单");
+  document.title = els.title.textContent + " · 天选铺子";
+  const total = totalCents(items);
   els.summary.hidden = false;
   els.summary.innerHTML = `
-    <span>🧾 <strong>${stats.distinct}</strong> 款商品 · 共 <strong>${stats.itemCount}</strong> 件</span>
-    <span>💰 合计 <strong>${money(stats.total)}</strong></span>
-    <span>📦 ${groups.length} 个包裹</span>`;
+    <span><strong>${stats.distinct}</strong> 款商品 · 共 <strong>${stats.itemCount}</strong> 件</span>
+    <span>合计 <strong>${money(total / 100)}</strong></span>
+    ${people ? `<span>人均约 <strong>${money(Math.round(total / people) / 100)}</strong></span>` : ""}
+    <span>有商品码 ${items.filter(item => item.qrCodePath).length} / ${stats.distinct} 款</span>`;
   els.items.innerHTML = groups
     .map(
       (group) =>
-        `<div class="cx-group-title">📦 ${escapeHtml(group.label)}</div>` + group.items.map(itemCard).join("")
+          `<div class="cx-group-title">${escapeHtml(group.label.replace("包裹", ""))}</div>` + group.items.map(itemCard).join("")
     )
     .join("");
 }
 
-async function buildItems(productsById) {
-  let entries = parseEntries();
+async function buildItems(products) {
+  let entries = itemsParam;
   let subtitle = "";
   if (!entries) {
     if (!workId) return { items: [], subtitle: "" };
-    const data = await api.get(`/api/community/work/${encodeURIComponent(workId)}`);
-    entries = (data.version?.items || []).map((item) => ({ productId: String(item.productId), qty: item.qty }));
-    subtitle = data.work?.title || "";
+    const version = params.get("version");
+    const query = version ? "?version=" + encodeURIComponent(version) : "";
+    const data = await api.get(`/api/community/work/${encodeURIComponent(workId)}${query}`);
+    entries = (data.version?.items || []).map(item => [String(item.productId), item.qty]);
+    subtitle = data.version?.title || data.work?.title || "";
   }
-  const items = entries
-    .map((entry) => {
-      const product = productsById.get(String(entry.productId));
-      return product ? { ...product, qty: entry.qty } : null;
-    })
-    .filter(Boolean);
+  const items = selectionItems(parseSelection(entries, products), products);
+  const rows = Array.isArray(entries) ? entries.length : entries.split(",").length;
+  if (rows !== items.length) els.desc.textContent = "部分商品已下架、重复或规格无效，仅列出可用商品。请核对清单，运费另计。";
   return { items, subtitle };
 }
 
@@ -101,12 +94,11 @@ els.print.addEventListener("click", () => window.print());
 
 els.copyLink.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(els.link.value);
     toast("清单链接已复制。");
   } catch {
     els.link.select();
-    document.execCommand("copy");
-    toast("清单链接已复制。");
+    toast(document.execCommand("copy") ? "清单链接已复制。" : "已选中链接，请长按或按 Ctrl+C 复制。");
   }
 });
 
@@ -114,18 +106,26 @@ async function boot() {
   await mountNav("");
   try {
     const productData = await api.get("/api/community/products");
-    const productsById = new Map((productData.products || []).map((item) => [String(item.productId), item]));
-    const { items, subtitle } = await buildItems(productsById);
+    const { items, subtitle } = await buildItems(productData.products || []);
     render(items, subtitle);
+    if (!items.length) return;
     const purchase = document.querySelector("#cxBuySelection");
     purchase.disabled = !items.length;
     purchase.addEventListener("click", () => openShopPurchase(items, productData.shop));
+    const studio = document.querySelector("#cxDesignList");
+    studio.href = selectionLink("studio.html", items, people);
+    studio.hidden = false;
+    els.print.disabled = els.copyLink.disabled = false;
+    document.querySelector(".cx-box-share").hidden = false;
+    els.link.value = new URL(selectionLink("box.html", items, people), location.href).href;
+    const code = makeQrDataUrl(els.link.value, 5, 20);
+    els.qr.hidden = !code;
+    if (code) els.qr.src = code;
+    else document.querySelector(".cx-box-share p").textContent = "请复制下方清单链接分享给朋友。";
   } catch (error) {
     els.items.innerHTML = `<div class="cx-empty" style="margin-top:16px">清单加载失败：${escapeHtml(error.message || "")}</div>`;
   }
 
-  els.link.value = location.href;
-  els.qr.src = makeQrDataUrl(location.href, 5, 4);
 }
 
 boot();

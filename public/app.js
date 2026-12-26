@@ -1,5 +1,6 @@
 // ---- Auth（使用共创社统一登录）------------------------------------------------
-import { ensureLogin, mountNav } from "./cx-common.js";
+import { api, ensureLogin, money, mountNav, recordShopAction, toast } from "./cx-common.js";
+import { includeItems, loadSelection, saveSelection, totalCents } from "./cx-plan.js";
 
 // ---- App -----------------------------------------------------------------
 const messagesEl = document.querySelector("#messages");
@@ -139,11 +140,13 @@ async function handleAdminLogin(event) {
 }
 
 function openRecPanel() {
+  recToggle.setAttribute("aria-expanded", "true");
   recPanel.classList.add("open");
   recBackdrop.classList.add("open");
 }
 
 function closeRecPanel() {
+  recToggle.setAttribute("aria-expanded", "false");
   recPanel.classList.remove("open");
   recBackdrop.classList.remove("open");
 }
@@ -288,8 +291,6 @@ function createFeedbackWidget() {
       <p class="feedback-status"></p>
     </form>
   `;
-  document.body.append(widget);
-
   const closeButton = widget.querySelector(".feedback-close");
   const formEl = widget.querySelector(".feedback-form");
   const scoreEl = widget.querySelector(".feedback-score");
@@ -311,6 +312,7 @@ function createFeedbackWidget() {
   formEl.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!feedbackState?.context) return;
+    const response = feedbackState;
 
     const rating = Number(scoreEl.value);
     if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
@@ -323,11 +325,13 @@ function createFeedbackWidget() {
 
     try {
       if (!feedbackState.ratingSubmitted) {
-        await sendLogEvent(eventPayload(feedbackState.context, "rating", { rating }));
+        await sendLogEvent(eventPayload(response.context, "rating", { rating }));
+        if (response !== feedbackState) return;
         feedbackState.ratingSubmitted = true;
         feedbackState.rating = rating;
 
         if (rating < 5) {
+          scoreEl.disabled = true;
           reasonWrap.classList.remove("hidden");
           reasonEl.focus();
           statusEl.textContent = "可以写下原因。";
@@ -336,7 +340,7 @@ function createFeedbackWidget() {
         }
 
         statusEl.textContent = "已提交";
-        setTimeout(() => widget.classList.add("hidden"), 900);
+        setTimeout(() => { if (response === feedbackState) widget.classList.add("hidden"); }, 900);
         return;
       }
 
@@ -346,13 +350,15 @@ function createFeedbackWidget() {
         return;
       }
 
-      await sendLogEvent(eventPayload(feedbackState.context, "low_score_reason", { reason }));
+      await sendLogEvent(eventPayload(response.context, "low_score_reason", { reason }));
+      if (response !== feedbackState) return;
       statusEl.textContent = "已提交";
-      setTimeout(() => widget.classList.add("hidden"), 900);
+      setTimeout(() => { if (response === feedbackState) widget.classList.add("hidden"); }, 900);
     } catch (error) {
+      if (response !== feedbackState) return;
       statusEl.textContent = error.status === 404 ? "这次回答已无法关联评分，请重新提问后评价。" : "提交失败，请稍后再试。";
     } finally {
-      submitEl.disabled = false;
+      if (response === feedbackState && statusEl.textContent !== "已提交") submitEl.disabled = false;
     }
   });
 
@@ -365,14 +371,18 @@ function createFeedbackWidget() {
         ratingSubmitted: false
       };
       scoreEl.value = "";
+      scoreEl.disabled = false;
       reasonEl.value = "";
       reasonWrap.classList.add("hidden");
       submitEl.textContent = "提交";
       submitEl.disabled = false;
       statusEl.textContent = "";
+      messagesEl.append(widget);
       widget.classList.remove("hidden");
+      scrollToBottom();
     },
     hide() {
+      feedbackState = null;
       widget.classList.add("hidden");
     }
   };
@@ -470,6 +480,53 @@ function setRecommendationLoading() {
   `;
 }
 
+function addListAction(card, group) {
+  const requested = group.map(p => ({ ...p, qty: p.suggestedQty || 1 }));
+  const actions = document.createElement("div");
+  actions.className = "rec-list-actions";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "rec-list-add";
+  const combined = group.length > 1;
+  const first = requested[0];
+  if (!combined && (first.priceMin !== first.priceMax || first.specs?.length > 1)) {
+    const caption = document.createElement("small");
+    caption.textContent = "清单按 " + first.specLabel + " 试算";
+    actions.append(caption);
+  }
+  button.textContent = (combined ? "整组加入" : first.qty > 1 ? "加入 " + first.qty + " 件" : "加入清单") +
+    " · " + money(totalCents(requested) / 100);
+  actions.append(button);
+  card.append(actions);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const { products } = await api.get("/api/community/products");
+      if (requested.some(item => !products.some(p => p.productId === item.productId &&
+          p.price === item.price && p.specLabel === item.specLabel))) {
+        toast("商品或规格已变化，请回到货架核对。");
+        return;
+      }
+      const selection = loadSelection(products);
+      const changed = includeItems(selection, requested);
+      if (!saveSelection(selection)) {
+        toast("当前浏览器无法保存清单，请打开商品详情查看。");
+        return;
+      }
+      if (changed) recordShopAction("list");
+      const link = document.createElement("a");
+      link.href = "/#list";
+      link.textContent = "已加入 · 查看清单 →";
+      button.replaceWith(link);
+      link.focus({ preventScroll: true });
+    } catch {
+      toast("货架暂时无法读取，请再试一次。");
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 function renderRecommendations(recommendations) {
   if (!recommendations.length) {
     setRecommendationStatus("暂无推荐", "idle");
@@ -485,7 +542,8 @@ function renderRecommendations(recommendations) {
 
   openRecPanel();
   recToggle.classList.add("has-recs");
-  setRecommendationStatus("已生成", "ready");
+  const isPlan = recommendations.every(product => product.suggestedQty);
+  setRecommendationStatus(isPlan ? "选购试算" : "已生成", "ready");
   recommendationList.innerHTML = "";
   const context = activeResponseContext ? { ...activeResponseContext } : null;
   recommendations.forEach((product, index) => {
@@ -514,6 +572,7 @@ function renderRecommendations(recommendations) {
       detailButton.querySelector("span").textContent = product.scanPrompt || "扫码查看";
       trackProductDetailClick(context, product, "detail_button");
     });
+    addListAction(card, isPlan ? recommendations : [product]);
     recommendationList.append(card);
   });
 }
@@ -733,6 +792,12 @@ input.addEventListener("keydown", (event) => {
 recBackdrop.addEventListener("click", closeRecPanel);
 recToggle.addEventListener("click", toggleRecPanel);
 recClose.addEventListener("click", closeRecPanel);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && recPanel.classList.contains("open") && recToggle.offsetWidth) {
+    closeRecPanel();
+    recToggle.focus();
+  }
+});
 adminEntryButton.addEventListener("click", openAdmin);
 adminModalClose.addEventListener("click", hideAdminLogin);
 adminModal.addEventListener("click", (event) => {

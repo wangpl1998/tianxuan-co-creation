@@ -14,7 +14,7 @@ import { createRateLimiter } from "./src/rate-limiter.js";
 import { normalizeClientLogEvent } from "./src/log-events.js";
 import { hashPassword, verifyPassword } from "./src/password.js";
 import { createCommunityStore, STYLE_META } from "./src/community-store.js";
-import { buildAudienceReport } from "./src/audience.js";
+import { buildAudienceReport, sevenSummary } from "./src/audience.js";
 import { createRatingRecorder, ratingContext, ratingKey, readLiveRatings } from "./src/rating-analysis.js";
 import { createChatRecords } from "./src/chat-records.js";
 import { IMPORT_BYTES, SOURCES } from "./public/chat-archive.js";
@@ -391,7 +391,7 @@ async function handleRecommendStream(req, res, user = null) {
     const stream = await createRecommendationStream({
       message,
       history: Array.isArray(history) ? history : [],
-      products,
+      products: GUIDE_PRODUCTS,
       config: modelConfigFromEnv(process.env),
       logContext,
       onLog(entry) {
@@ -1063,6 +1063,16 @@ const GIFT_PRODUCTS = products
     };
   });
 
+// 导购保留检索字段和多规格报价，加入清单和试算统一使用在售货架的默认规格。
+const GUIDE_PRODUCTS = products.flatMap(item => {
+  const current = resolveGiftProduct(item.productId);
+  if (!current) return [];
+  return [{
+    ...item, productId: current.productId, price: current.price, specLabel: current.specLabel,
+    qrCodePath: current.qrCodePath, hasQrCode: Boolean(current.qrCodePath)
+  }];
+});
+
 function giftProductList() {
   return GIFT_PRODUCTS;
 }
@@ -1123,6 +1133,7 @@ async function handleCommunitySelections(res) {
 }
 
 async function handleCommunityWork(req, res, workId, viewer) {
+  res.setHeader("cache-control", "private, no-store");
   const url = new URL(req.url || "/", "http://localhost");
   const version = url.searchParams.get("version") || undefined;
   const data = await communityStore.getWork(workId, version, viewer);
@@ -1199,6 +1210,7 @@ async function handleCommunityMine(res, user) {
 }
 
 async function handleCommunityGetDraft(res, user) {
+  res.setHeader("cache-control", "private, no-store");
   const draft = await communityStore.getDraft(user);
   sendJson(res, 200, { ok: true, draft });
 }
@@ -1256,6 +1268,25 @@ async function handleOwnerDecision(req, res, workId) {
     return;
   }
   sendJson(res, 200, result);
+}
+
+async function handleOwnerReply(req, res, workId) {
+  if (req.headers["sec-fetch-site"] === "cross-site" ||
+    (req.headers.origin && !["https://" + req.headers.host, "http://" + req.headers.host].includes(req.headers.origin))) {
+    return sendJson(res, 403, { error: "请在店主工作台回复。" });
+  }
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] || "")) {
+    return sendJson(res, 415, { error: "回复格式不正确。" });
+  }
+  const body = await readBody(req).catch(() => null);
+  try {
+    const result = await communityStore.replyToComment({
+      workId, commentId: body?.commentId, version: body?.version, text: body?.text
+    });
+    return sendJson(res, result.ok ? 200 : 400, result);
+  } catch {
+    return sendJson(res, 503, { error: "回复暂未保存，请刷新后重试。" });
+  }
 }
 
 async function handleOwnerSelect(req, res, workId) {
@@ -1356,6 +1387,9 @@ const server = createServer(async (req, res) => {
       const users = accounts?.users || [];
       const report = buildAudienceReport({ users, community, shopDays, days, now });
       const dataSource = storage.kind === "postgres" ? "店铺数据库" : "本机文件数据";
+      if (url.searchParams.get("summary") === "seven") {
+        return sendJson(res, 200, { ok: true, dataSource, ...sevenSummary(report, community) });
+      }
       return sendJson(res, 200, { ok: true, dataSource, ...report });
     } catch (error) {
       console.error("[audience] 读取用户分析失败", error.name);
@@ -1535,7 +1569,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   const ownerMatch = url.pathname.match(
-    /^\/api\/community\/owner\/work\/([\w-]+)\/(feedback|decision|select)$/
+    /^\/api\/community\/owner\/work\/([\w-]+)\/(feedback|decision|select|reply)$/
   );
   if (ownerMatch) {
     if (!adminGuard(req, res)) return;
@@ -1547,6 +1581,7 @@ const server = createServer(async (req, res) => {
     const workId = ownerMatch[1];
     const action = ownerMatch[2];
     if (action === "feedback") return void (await handleOwnerFeedback(res, workId));
+    if (action === "reply") return void (await handleOwnerReply(req, res, workId));
     if (action === "decision") return void (await handleOwnerDecision(req, res, workId));
     if (action === "select") return void (await handleOwnerSelect(req, res, workId));
   }
